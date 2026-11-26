@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rallyhouse Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF7F2; --surface:#FFFFFF; --surface-2:#F5EDE4; --surface-3:#EFE4D8;
+  --ink:#1F1712; --muted:#6E625A; --line:#E8DED3; --line-strong:#D6C8BA;
+  --primary:#D54D20; --primary-hover:#BC4019; --primary-ink:#FFFFFF; --primary-soft:#FBE6DC; --primary-text:#B23F17;
+  --pine:#1F4A3D; --pine-soft:#E1ECE6; --sun:#F2B33D; --sun-soft:#FCF0D6;
+  --ok:#2E7A4C; --ok-soft:#E2F1E7; --err:#B42318; --err-soft:#FDE8E6;
+  --shadow:0 1px 2px rgba(31,23,18,.05),0 8px 24px -12px rgba(31,23,18,.12);
+  --r-sm:6px; --r-md:10px; --r-lg:18px;
+  --f-head:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Instrument Sans",ui-sans-serif,system-ui,sans-serif;
+  color-scheme:light;
+}
+/* ---- GPA-style session cards, in Rallyhouse colours ---- */
+.s-head{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.s-head h1{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-.02em}
+.count-pill{display:inline-flex;align-items:center;border-radius:24px;background:var(--primary-soft);padding:4px 12px;font-weight:600;color:var(--primary-text)}
+.viewbar{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;border-radius:10px;border:1px solid color-mix(in srgb,var(--primary) 8%,transparent);background:color-mix(in srgb,var(--primary) 5%,#fff);padding:4px 8px 4px 4px}
+.seg{display:flex;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;height:34px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:500;color:color-mix(in srgb,var(--ink) 85%,transparent);display:inline-flex;align-items:center;gap:8px}
+.seg button:hover{background:rgba(255,255,255,.6)}
+.seg button.on{background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(16,24,40,.1),0 1px 2px rgba(16,24,40,.06)}
+.cnt{display:inline-flex;height:22px;min-width:22px;align-items:center;justify-content:center;border-radius:16px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);background:color-mix(in srgb,var(--ink) 3%,transparent);padding:0 8px;font-size:12px;font-weight:500}
+.times-in{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.times-in b{color:var(--ink);font-weight:600}
+.sortbtn{display:inline-flex;height:40px;align-items:center;gap:4px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 12px;font-weight:500;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.sortbtn:hover{background:var(--surface-2)}
+.fmtrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;border-block:1px solid var(--line);padding:12px 0;margin-bottom:24px}
+.fmt{display:flex;gap:8px;overflow-x:auto}
+.fmt button{border:0;background:transparent;height:36px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.fmt button:hover{color:var(--ink)}
+.fmt button.on{background:var(--primary-soft);color:var(--ink)}
+.layout-sw{display:flex;gap:4px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:2px}
+.layout-sw button{border:0;background:transparent;height:32px;padding:0 10px;border-radius:6px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:4px;opacity:.65}
+.layout-sw button.on{background:var(--primary-soft);opacity:1}
+.layout-sw .i{width:16px;height:16px}
+.scards{display:grid;gap:24px 18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.scard{position:relative;display:flex;flex-direction:column;gap:20px;min-width:0}
+.scover{position:relative;aspect-ratio:16/9;border-radius:15px;overflow:hidden;background:radial-gradient(95% 95% at 85% 10%,#EC6A3C,#B33A12);box-shadow:0 0 6px rgba(0,0,0,.12)}
+.scover.workshop{background:radial-gradient(95% 95% at 85% 10%,#2F6B58,#163A2F)}
+.scover.webinar{background:radial-gradient(95% 95% at 85% 10%,#F3B544,#C9801A)}
+.scover .board{position:absolute;inset:0;display:grid;place-items:center}
+.scover .board svg{width:62%;height:auto;transform:rotate(-4deg)}
+.scover .dt{position:absolute;top:12px;left:12px;width:56px;height:76px;border-radius:8px;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(13,21,35,.12)}
+.scover .dt small{font-size:12px;font-weight:500;line-height:1.2}
+.scover .dt b{font-size:24px;line-height:28px;font-weight:600}
+.scover .fp{position:absolute;top:12px;right:12px;height:28px;display:inline-flex;align-items:center;border-radius:999px;background:#fff;padding:0 12px;font-size:12px;font-weight:600;color:color-mix(in srgb,var(--ink) 85%,transparent);box-shadow:0 1.27px 1.27px rgba(13,21,35,.12)}
+.scover .mins{position:absolute;right:12px;bottom:12px;border-radius:4px;background:rgba(31,23,18,.85);padding:2px 6px;font-size:12px;font-weight:600;color:#fff}
+.scover .pm{position:absolute;inset:0;display:grid;place-items:center}
+.scover .pm span{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--ink);transition:background .15s}
+.scard:hover .pm span{background:var(--primary-soft)}
+.scard h3{font-family:var(--f-body);font-size:20px;line-height:1.35;font-weight:500;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scard h3 a::after{content:"";position:absolute;inset:0;z-index:1}
+.scard .desc{font-size:14px;line-height:1.3;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+.scard .when{margin-top:auto;display:grid;gap:8px;border-top:1px solid var(--line);padding-top:16px}
+.scard .when p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;font-weight:500}
+.scard .when .i{width:16px;height:16px}
+.soon-txt{color:var(--primary)}
+.fac{display:flex;align-items:center;gap:5px;font-size:14px;color:color-mix(in srgb,var(--ink) 85%,transparent)}
+.fac span{width:20px;height:20px;border-radius:50%;background:var(--sun-soft);display:grid;place-items:center;font-size:10px;font-weight:600}
+.sfoot{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid color-mix(in srgb,var(--ink) 4%,transparent);padding:12px 0}
+.sfoot button{border:0;background:none;padding:0;display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;letter-spacing:-.02em}
+.sfoot button:hover{text-decoration:underline;text-underline-offset:4px}
+.sfoot .reg{color:var(--primary)}
+.sfoot .i{width:16px;height:16px}
+.reged{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:500;color:var(--muted)}
+.tkgrid{display:grid;gap:40px 20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.tk{position:relative;display:grid;align-content:start;gap:10px}
+.tk h3{font-size:20px;line-height:28px;padding-top:4px;letter-spacing:-.01em}
+.tk h3 a::after{content:"";position:absolute;inset:0;z-index:1}
+.tk:hover h3{color:var(--primary-text)}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ulink:hover{text-decoration:underline;text-underline-offset:4px}
+/* community inner pages */
+.thread{display:grid;gap:0}
+.post{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}
+.post:last-child{border-bottom:0}
+.post .avatar{width:44px;height:44px}
+.post .acts{display:flex;gap:16px;margin-top:10px}
+.post .acts button{border:0;background:none;padding:0;font-size:13px;font-weight:600;color:var(--muted);display:inline-flex;gap:5px;align-items:center}
+.post .acts button:hover,.post .acts button.on{color:var(--primary-text)}
+.post .acts .i{width:15px;height:15px}
+.staff{background:var(--primary-soft);border-radius:var(--r-md);padding:20px;border:0;margin:8px 0}
+.mgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.cat-tile{display:flex;gap:14px;align-items:flex-start;padding:20px}
+.cat-ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,h4{font-family:var(--f-head);margin:0;letter-spacing:-.02em;font-weight:700}
+p{margin:0}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+p>.i,.chip .i,.xs .i{width:15px;height:15px;vertical-align:-3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.muted{color:var(--muted)} .sm{font-size:14px;line-height:20px} .xs{font-size:12px;line-height:16px}
+.tab{font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media(min-width:760px){.wrap{padding:0 40px}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid transparent;font-weight:600;font-size:15px;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}
+.btn-primary{background:var(--primary);color:var(--primary-ink)} .btn-primary:hover{background:var(--primary-hover)}
+.btn-ghost{background:transparent;border-color:var(--line-strong)} .btn-ghost:hover{background:var(--surface-2)}
+.btn-soft{background:var(--primary-soft);color:var(--primary-text)}
+.btn-lg{min-height:52px;padding:0 26px;font-size:16px}
+.btn-sm{min-height:36px;padding:0 14px;font-size:14px}
+.btn-block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn .i{width:18px;height:18px}
+.link{color:var(--primary-text);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.link:hover{text-decoration-thickness:2px}
+
+/* chips/badges */
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;line-height:18px;background:var(--surface-2);color:var(--muted)}
+.chip.p{background:var(--primary-soft);color:var(--primary-text)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.pine{background:var(--pine-soft);color:var(--pine)}
+.chip.sun{background:var(--sun-soft);color:#8A5A00}
+
+/* card */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.pad{padding:24px}
+.grid{display:grid;gap:20px}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.wrapf{flex-wrap:wrap}
+hr.rule{border:0;border-top:1px solid var(--line);margin:0}
+
+/* forms */
+.field{display:grid;gap:6px}
+.field label{font-weight:600;font-size:14px}
+.input,select.input,textarea.input{width:100%;min-height:46px;padding:10px 14px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit}
+textarea.input{min-height:110px;resize:vertical}
+.input:focus,.btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.hint{font-size:13px;color:var(--muted)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.check input{accent-color:var(--primary);width:18px;height:18px;margin-top:1px}
+
+/* ============ PUBLIC ============ */
+.pub-head{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px) saturate(1.4);border-bottom:1px solid var(--line)}
+.pub-head .wrap{display:flex;align-items:center;gap:32px;min-height:72px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:800;font-size:20px;letter-spacing:-.03em}
+.logo-mark{width:32px;height:32px;border-radius:9px;background:var(--primary);display:grid;place-items:center}
+.pub-nav{display:none;gap:4px}
+.pub-nav a{padding:10px;font-size:14px;font-weight:500;color:var(--muted)} .pub-nav a:hover{color:var(--ink)}
+@media(min-width:1000px){.pub-nav{display:flex}}
+.hero{padding:72px 0 0}
+.hero-grid{display:grid;gap:24px;align-items:end}
+@media(min-width:1000px){.hero-grid{grid-template-columns:7fr 5fr;gap:72px}}
+.hero h1{font-size:clamp(44px,3.6vw + 26px,84px);line-height:1;letter-spacing:-.045em;font-weight:800;max-width:15ch}
+.hero h1 em{font-style:normal;color:var(--primary)}
+.lede{font-size:clamp(18px,.25vw + 17px,20px);line-height:1.5}
+.terms{display:grid;margin-top:44px;border-block:1px solid var(--line)}
+@media(min-width:760px){.terms{grid-template-columns:repeat(3,1fr)}.terms>div+div{border-left:1px solid var(--line);padding-left:24px}}
+.terms>div{padding:20px 0}
+.metric{font-family:var(--f-head);font-size:30px;font-weight:700;line-height:38px;letter-spacing:-.02em}
+.hero-art{margin:40px 0 80px;border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line)}
+.hero-art svg{display:block;width:100%;height:auto}
+.section{padding:88px 0;border-top:1px solid var(--line);scroll-margin-top:72px}
+@media(min-width:1000px){.section{padding:120px 0}}
+.section h2{font-size:clamp(32px,1.8vw + 24px,56px);line-height:1.05;letter-spacing:-.035em;font-weight:800}
+.split{display:grid;gap:40px}
+@media(min-width:1000px){.split{grid-template-columns:5fr 7fr;gap:80px}.split .sticky{position:sticky;top:120px;align-self:start}}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.steps li{display:grid;grid-template-columns:56px 1fr;padding:24px 0;border-bottom:1px solid var(--line)}
+.steps .n{font-family:var(--f-head);font-weight:800;font-size:22px;color:var(--primary)}
+.steps h3{font-size:20px;margin-bottom:4px}
+.three{display:grid;gap:24px}
+@media(min-width:760px){.three{grid-template-columns:repeat(3,1fr)}}
+.two{display:grid;gap:24px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+.feature{font-size:clamp(24px,.4vw + 22px,30px);font-weight:700;letter-spacing:-.02em}
+.dots{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.dots li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.dots li .i{color:var(--primary);width:18px;height:18px;margin-top:2px}
+.cover{border-radius:var(--r-md);overflow:hidden;aspect-ratio:16/9;position:relative}
+.cover svg{width:100%;height:100%;display:block}
+.cover .tag{position:absolute;left:12px;top:12px}
+.cover .play{position:absolute;inset:0;display:grid;place-items:center}
+.cover .play span{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:#1F1712;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.membership-band{background:color-mix(in srgb,var(--primary) 6%,var(--bg))}
+.price-big{font-family:var(--f-head);font-size:clamp(56px,4vw + 30px,96px);font-weight:800;letter-spacing:-.05em;line-height:1}
+.faq details{border-bottom:1px solid var(--line);padding:20px 0}
+.faq summary{cursor:pointer;font-weight:600;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:20px}
+.faq summary::after{content:"+";font-size:24px;color:var(--primary);line-height:1}
+.faq details[open] summary::after{content:"−"}
+.faq details p{margin-top:12px;color:var(--muted);max-width:60ch}
+.foot{background:#1F1712;color:#EADFD5;padding:64px 0 40px}
+.foot a{color:#EADFD5;opacity:.8} .foot a:hover{opacity:1}
+.foot-grid{display:grid;gap:40px}
+@media(min-width:760px){.foot-grid{grid-template-columns:2fr 1fr 1fr 1fr}}
+.foot h4{font-family:var(--f-body);font-size:13px;font-weight:600;opacity:.6;margin-bottom:12px}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+
+/* ============ JOIN / AUTH ============ */
+.auth{min-height:100dvh;display:grid}
+@media(min-width:1000px){.auth{grid-template-columns:1fr 1fr}}
+.auth-art{display:none;background:var(--primary);color:#fff;padding:48px;position:relative;overflow:hidden}
+@media(min-width:1000px){.auth-art{display:flex;flex-direction:column;justify-content:space-between}}
+.auth-art h2{font-size:48px;line-height:1.02;font-weight:800;letter-spacing:-.04em;max-width:12ch}
+.auth-art .ball{position:absolute;right:-120px;bottom:-120px;width:460px;opacity:.18}
+.auth-main{display:flex;flex-direction:column;padding:24px 20px 48px}
+@media(min-width:760px){.auth-main{padding:32px 48px 64px}}
+.auth-box{width:100%;max-width:460px;margin:auto}
+.auth-box h1{font-size:34px;line-height:1.1;letter-spacing:-.035em;margin-bottom:8px}
+.stepper{display:flex;gap:6px;margin-bottom:28px}
+.stepper span{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.stepper span.on{background:var(--primary)}
+.otp{display:flex;gap:8px}
+.otp input{width:100%;min-width:0;height:56px;text-align:center;font-size:22px;font-weight:700;font-family:var(--f-head);border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink)}
+.summary-row{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.pricing-grid{display:grid;gap:32px;padding:56px 0 96px}
+@media(min-width:1000px){.pricing-grid{grid-template-columns:7fr 5fr;gap:64px}}
+.seat-bar{height:8px;border-radius:8px;background:var(--surface-3);overflow:hidden}
+.seat-bar i{display:block;height:100%;background:var(--primary);border-radius:8px}
+.spinner{width:44px;height:44px;border-radius:50%;border:4px solid var(--primary-soft);border-top-color:var(--primary);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ============ MEMBER APP ============ */
+.app{display:grid;min-height:100dvh}
+@media(min-width:1000px){.app{grid-template-columns:260px 1fr}}
+.side{position:fixed;inset:0 auto 0 0;width:280px;background:var(--surface);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;transform:translateX(-100%);transition:transform .25s;z-index:50;overflow-y:auto}
+.side.open{transform:none;box-shadow:20px 0 60px rgba(0,0,0,.2)}
+@media(min-width:1000px){.side{position:sticky;top:0;height:100dvh;width:auto;transform:none}}
+.scrim{position:fixed;inset:0;background:rgba(20,12,8,.45);z-index:40;display:none}
+.scrim.show{display:block}
+@media(min-width:1000px){.scrim{display:none!important}}
+.side .logo{padding:6px 10px 18px}
+.nav-label{font-size:12px;font-weight:600;color:var(--muted);padding:16px 12px 6px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-md);font-weight:500;font-size:15px;color:var(--muted)}
+.nav-item:hover{background:var(--surface-2);color:var(--ink)}
+.nav-item.active{background:var(--primary-soft);color:var(--primary-text);font-weight:600}
+.nav-item .soon{margin-left:auto}
+.side-foot{margin-top:auto;padding-top:16px}
+.me{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--r-md);border:1px solid var(--line)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--pine);color:#fff;display:grid;place-items:center;font-weight:700;font-family:var(--f-head);flex-shrink:0}
+.avatar.lg{width:88px;height:88px;font-size:32px}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px 20px;min-height:64px}
+@media(min-width:760px){.top{padding:12px 36px}}
+.menu-btn{display:inline-grid}
+@media(min-width:1000px){.icon-btn.menu-btn{display:none}}
+.icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:inline-grid;place-items:center;position:relative}
+.icon-btn:hover{background:var(--surface-2)}
+.icon-btn .dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--primary);border:2px solid var(--surface)}
+.search{flex:1;max-width:420px;display:none;align-items:center;gap:8px;padding:0 14px;height:42px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.search input{border:0;background:transparent;outline:0;font:inherit;color:var(--ink);width:100%}
+@media(min-width:760px){.search{display:flex}}
+.page{padding:28px 20px 80px;max-width:1640px;width:100%;margin-inline:auto}
+@media(min-width:1800px){.page{padding-inline:48px}.top{padding-inline:48px}}
+@media(min-width:2400px){.page{max-width:2000px}}
+@media(min-width:760px){.page{padding:36px 36px 96px}}
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px}
+.ph h1{font-size:clamp(30px,1vw + 24px,40px);line-height:1.1;letter-spacing:-.035em}
+.ph p{margin-top:6px}
+.cols{display:grid;gap:24px}
+@media(min-width:1100px){.cols{grid-template-columns:minmax(0,1fr) 340px}}
+@media(min-width:1800px){.cols{grid-template-columns:minmax(0,1fr) 380px;gap:32px}}
+.cards3{display:grid;gap:20px}
+@media(min-width:700px){.cards3{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.cards3{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1600px){.cards3{grid-template-columns:repeat(4,1fr)}}
+.welcome{background:var(--primary);color:#fff;border-radius:var(--r-lg);padding:28px;position:relative;overflow:hidden}
+.welcome h2{font-size:30px;line-height:1.1;letter-spacing:-.03em;max-width:18ch}
+.welcome .bg{position:absolute;right:-60px;top:-60px;width:300px;opacity:.15}
+.setup-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.setup-list li a{display:flex;align-items:center;gap:14px;padding:14px;border-radius:var(--r-md)}
+.setup-list li a:hover{background:var(--surface-2)}
+.tick{width:28px;height:28px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;flex-shrink:0;font-size:13px;font-weight:700;color:var(--muted)}
+.tick.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.tick .i{width:16px;height:16px}
+.progress{height:8px;border-radius:8px;background:var(--surface-3);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--primary);border-radius:8px;transition:width .4s}
+.date-tile{width:58px;flex-shrink:0;border-radius:var(--r-md);border:1px solid var(--line);text-align:center;overflow:hidden;background:var(--surface)}
+.date-tile b{display:block;background:var(--primary);color:#fff;font-size:11px;padding:2px 0;font-weight:700;letter-spacing:.04em}
+.date-tile span{display:block;font-family:var(--f-head);font-size:24px;font-weight:700;padding:4px 0}
+.s-row{display:flex;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.s-row:last-child{border-bottom:0}
+.s-row .meta{flex:1;min-width:0}
+.s-row h3{font-size:17px;font-family:var(--f-body);font-weight:600;letter-spacing:0}
+.tile{display:block;transition:transform .2s}
+.tile:hover{transform:translateY(-2px)}
+.tile h3{font-family:var(--f-body);font-size:17px;font-weight:600;letter-spacing:0;margin-top:12px}
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--surface-2);margin-bottom:24px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted)}
+.tabs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.filters button{border:1px solid var(--line-strong);background:var(--surface);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:500}
+.filters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.topic{display:block;padding:18px 0;border-bottom:1px solid var(--line)}
+.topic:last-child{border-bottom:0}
+.topic h3{font-family:var(--f-body);font-size:16px;font-weight:600;letter-spacing:0}
+.bars{display:grid;gap:16px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 40px;gap:14px;align-items:center;font-size:14px}
+@media(max-width:600px){.bar-row{grid-template-columns:110px 1fr 34px}}
+.bar{height:12px;border-radius:12px;background:var(--surface-3);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:12px;background:var(--primary)}
+.bar.low i{background:var(--sun)}
+.focus-card{border-left:4px solid var(--primary);padding:16px 18px;background:var(--surface-2);border-radius:0 var(--r-md) var(--r-md) 0}
+.coach-card{border-radius:var(--r-lg);background:linear-gradient(145deg,var(--primary),#8E2F10);color:#fff;padding:28px;aspect-ratio:1.6;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;max-width:420px}
+.coach-card .ball{position:absolute;right:-40px;bottom:-60px;width:220px;opacity:.2}
+.dl{display:grid;gap:0}
+.dl>div{display:grid;grid-template-columns:180px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dl>div:last-child{border-bottom:0}
+.dl dt{color:var(--muted)} .dl dd{margin:0;font-weight:500}
+@media(max-width:600px){.dl>div{grid-template-columns:1fr;gap:2px}}
+.toggle{position:relative;width:46px;height:26px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle span{position:absolute;inset:0;border-radius:26px;background:var(--line-strong);transition:.2s;cursor:pointer}
+.toggle span::before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}
+.toggle input:checked+span{background:var(--primary)}
+.toggle input:checked+span::before{transform:translateX(20px)}
+.set-row{display:flex;gap:20px;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line)}
+.set-row:last-child{border-bottom:0}
+.empty{text-align:center;padding:48px 20px;border:1px dashed var(--line-strong);border-radius:var(--r-lg)}
+.player{aspect-ratio:16/9;border-radius:var(--r-lg);overflow:hidden;position:relative;background:#0F0A08}
+.player .ctrl{position:absolute;left:0;right:0;bottom:0;padding:14px 18px;display:flex;align-items:center;gap:14px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.player .ctrl .track{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.3)}
+.player .ctrl .track i{display:block;width:32%;height:100%;background:var(--primary);border-radius:4px}
+
+/* focus mode (check-in / assess) */
+.focus-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--surface)}
+@media(min-width:760px){.focus-top{padding:16px 40px}}
+.focus-body{max-width:680px;margin:0 auto;padding:40px 20px 80px}
+.focus-body h1{font-size:clamp(28px,1.4vw + 20px,40px);line-height:1.1;letter-spacing:-.035em}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1.5px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);text-align:left;width:100%;font-weight:500}
+.opt:hover{border-color:var(--primary)}
+.opt.on{border-color:var(--primary);background:var(--primary-soft)}
+.opt .k{width:28px;height:28px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;font-size:13px;font-weight:700;flex-shrink:0}
+.opt.on .k{background:var(--primary);color:#fff}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.scale button{padding:14px 4px;border:1.5px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);display:grid;gap:2px;font-size:12px;color:var(--muted)}
+.scale button b{font-family:var(--f-head);font-size:22px;color:var(--ink)}
+.scale button.on{border-color:var(--primary);background:var(--primary-soft)}
+.approach{margin-top:16px;padding:18px;border-radius:var(--r-md);background:var(--pine-soft);border:1px solid color-mix(in srgb,var(--pine) 25%,transparent)}
+.approach h4{color:var(--pine);font-family:var(--f-body);font-size:14px;margin-bottom:6px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;display:flex;gap:10px;align-items:center;transition:transform .3s;z-index:100;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.proto-bar{position:fixed;right:16px;bottom:16px;z-index:90;display:flex;gap:8px}
+.proto-bar .btn{box-shadow:0 6px 20px rgba(0,0,0,.18);background:var(--surface);border-color:var(--line-strong)}
+.jump{position:fixed;right:16px;bottom:72px;z-index:90;width:250px;max-height:70vh;overflow:auto;display:none;padding:8px}
+.jump.show{display:block}
+.jump a{display:block;padding:8px 12px;border-radius:8px;font-size:14px}
+.jump a:hover{background:var(--surface-2)}
+.jump .h{font-size:11px;font-weight:700;color:var(--muted);padding:10px 12px 4px;letter-spacing:.04em}
+@media(min-width:1000px){.hide-lg{visibility:hidden}}
+.fade{animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="proto-bar">
+  <button class="btn btn-sm" id="jumpBtn">All screens</button>
+</div>
+<div class="jump card" id="jump"></div>
+
+<script>
+/* ---------------- icons ---------------- */
+const P = {
+  home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  play:'<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/>',
+  playf:'<path d="M7 4v16l13-8z" fill="currentColor"/>',
+  book:'<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  arrow:'<path d="M5 12h14M13 5l7 7-7 7"/>',
+  back:'<path d="M19 12H5M11 19l-7-7 7-7"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  chev:'<path d="m9 18 6-6-6-6"/>',
+  ext:'<path d="M7 17 17 7M7 7h10v10"/>',
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  cards:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  sort:'<path d="M3 6h18M6 12h12M10 18h4"/>',
+  heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+  flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>',
+  bookmark:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const BALL=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>${[[50,22],[30,36],[70,36],[50,50],[30,64],[70,64],[50,78]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="currentColor"/>`).join('')}</svg>`;
+const MARK=`<span class="logo-mark"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="8.5" r="1.4" fill="#fff"/><circle cx="8.5" cy="13" r="1.4" fill="#fff"/><circle cx="15.5" cy="13" r="1.4" fill="#fff"/></svg></span>`;
+const LOGO=`<a href="#/" class="logo" aria-label="Rallyhouse home">${MARK}Rallyhouse</a>`;
+
+/* ---------------- illustration covers ---------------- */
+const PAL={lab:['#D54D20','#F3A27F'],workshop:['#1F4A3D','#7CC2A8'],webinar:['#E9A21F','#FCE3A6'],template:['#3B2A22','#D9B8A0'],playbook:['#D54D20','#FFD2BF'],worksheet:['#1F4A3D','#CFE5DA'],guide:['#6B3A8C','#E2CDF0'],tip:['#E9A21F','#FFF1CC'],replay:['#2A1E18','#D54D20']};
+function court(kind,seed=1){
+  const [a,b]=PAL[kind]||PAL.lab; const r=(seed*37)%60;
+  return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="320" height="180" fill="${a}"/>
+  <g transform="rotate(${-12+r/10} 160 90)" stroke="${b}" stroke-width="3" fill="none" opacity=".85">
+    <rect x="60" y="20" width="200" height="140" rx="2"/>
+    <line x1="160" y1="20" x2="160" y2="160" stroke-dasharray="6 6"/>
+    <line x1="130" y1="20" x2="130" y2="160"/><line x1="190" y1="20" x2="190" y2="160"/>
+    <line x1="60" y1="90" x2="130" y2="90"/><line x1="190" y1="90" x2="260" y2="90"/>
+  </g>
+  <circle cx="${230-r}" cy="${50+r/2}" r="16" fill="${b}"/>
+  ${[[0,-7],[-6,3],[6,3]].map(([x,y])=>`<circle cx="${230-r+x}" cy="${50+r/2+y}" r="2.4" fill="${a}"/>`).join('')}
+</svg>`;
+}
+function cover(kind,label,{replay=false,seed=1}={}){
+  return `<div class="cover">${court(replay?'replay':kind,seed)}${label?`<span class="tag chip" style="background:rgba(255,255,255,.92);color:#1F1712">${label}</span>`:''}${replay?`<div class="play"><span>${ic('playf')}</span></div>`:''}</div>`;
+}
+const HERO_ART=`<svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a pickleball court seen from above, with a ball in flight over the net">
+<defs><linearGradient id="hg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#D54D20"/><stop offset="1" stop-color="#9C3512"/></linearGradient></defs>
+<rect width="1200" height="500" fill="url(#hg)"/>
+<g stroke="#FFD9C8" stroke-width="5" fill="none" opacity=".8">
+<path d="M220 440 L420 70 L980 70 L1180 440 Z"/><path d="M700 70 L700 440" opacity=".0"/>
+<path d="M325 245 L1075 245" stroke-width="9" stroke="#fff" opacity=".9"/>
+<path d="M290 310 L1110 310"/><path d="M365 175 L1035 175"/>
+<path d="M700 70 L700 175 M700 310 L700 440"/>
+</g>
+<path d="M300 380 Q 620 40 900 210" stroke="#fff" stroke-width="3" stroke-dasharray="4 12" fill="none" opacity=".7"/>
+<g transform="translate(900 210)"><circle r="34" fill="#F2B33D"/>${[[0,-14],[-13,6],[13,6],[0,16]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#B8770B"/>`).join('')}</g>
+<g transform="translate(240 380) rotate(-30)"><rect x="-34" y="-50" width="68" height="84" rx="30" fill="#1F1712"/><rect x="-8" y="30" width="16" height="48" rx="6" fill="#1F1712"/></g>
+<circle cx="1080" cy="90" r="120" fill="#fff" opacity=".06"/><circle cx="120" cy="80" r="70" fill="#fff" opacity=".05"/>
+</svg>`;
+
+/* ---------------- data ---------------- */
+const OFFER={price:249,was:399,currency:'USD',seats:38,cap:100};
+const S={
+  signedIn:false, joined:false,
+  user:{name:'Maya Okafor',first:'Maya',email:'maya@courtside.club',country:'Portugal',club:'Lisbon Paddle & Pickle',since:'2019',cert:'Level 2',spec:'Beginner clinics · Group drills',players:'Beginners to 3.5',tz:'Europe/Lisbon (WET)'},
+  checkin:false, assessDone:{confidence:false,situations:false,reflection:false},
+  registered:new Set(['s2']), notif:{remind:true,news:true,replies:true}, tab:{},
+};
+try{const s=JSON.parse(localStorage.getItem('rh-state')||'null');if(s){Object.assign(S,s,{registered:new Set(s.registered||[])});}}catch(e){}
+function save(){try{localStorage.setItem('rh-state',JSON.stringify({...S,registered:[...S.registered]}))}catch(e){}}
+
+const SESSIONS=[
+  {id:'s1',type:'lab',title:'Running a 90-minute beginner clinic that sells the next one',d:'Thu',day:3,mon:'DEC',time:'6:00–7:00 PM',host:'Dana Whitfield',seats:14,desc:'Bring the outline of your next beginner clinic. We’ll restructure it together so players leave with a clear next step — and a reason to book it.',cover:['Clinic flow that ends with a booking','Pricing the follow-on session','What to say in the last five minutes']},
+  {id:'s2',type:'workshop',title:'Price your private lessons with confidence',d:'Sat',day:5,mon:'DEC',time:'4:00–5:30 PM',host:'Luis Moreno',seats:6,desc:'A hands-on workshop. You’ll leave with a rate card you can publish the same day, built from your hours, market and goals.',cover:['Work out your real hourly cost','Three price points and when to use them','Packages, credits and cancellations']},
+  {id:'s3',type:'webinar',title:'Coaching the third-shot drop to 3.0 players',d:'Tue',day:8,mon:'DEC',time:'7:00–8:00 PM',host:'Priya Raman',seats:null,desc:'How Rallyhouse coaches teach the drop so it sticks — and the drills that fix the three most common misses. Q&A to close.',cover:['The progression we use','Feeding drills for groups of eight','Live Q&A']},
+  {id:'s4',type:'lab',title:'Following up after a trial lesson',d:'Thu',day:17,mon:'DEC',time:'6:00–7:00 PM',host:'Dana Whitfield',seats:20,desc:'Most trial players never come back because nobody asked. Build a three-message follow-up you can reuse.',cover:['Timing that feels natural','Templates you can adapt','Tracking who said yes']},
+  {id:'s6',type:'webinar',title:'Ask the coaches: your clinic questions, live',d:'Tue',day:1,mon:'DEC',time:'7:00–8:00 PM',host:'Priya Raman',seats:null,desc:'Bring any question about running clinics. Three Rallyhouse coaches answer live, and we share the best answers afterwards.',cover:['Your questions, answered live','Clinic formats that work','What to try next week']},
+  {id:'s7',type:'lab',title:'Building a junior programme from zero',d:'Thu',day:10,mon:'DEC',time:'6:00–7:00 PM',host:'Dana Whitfield',seats:9,desc:'Kids and teens are the fastest-growing group in the sport. Map out a junior programme your club will actually say yes to.',cover:['Age groups and court sizes','Safeguarding basics','Pitching it to your club']},
+  {id:'s8',type:'webinar',title:'Video analysis on a phone: a 10-minute routine',d:'Mon',day:14,mon:'DEC',time:'7:00–7:45 PM',host:'Luis Moreno',seats:null,desc:'Film, slow down and share clips with players using only a phone. A simple routine that makes lessons stick.',cover:['Where to stand and what to film','Free apps that do the job','Sending clips players will watch']},
+  {id:'s5',type:'workshop',title:'Planning a 6-week league season for your club',d:'Sat',day:19,mon:'DEC',time:'3:00–4:30 PM',host:'Luis Moreno',seats:11,desc:'From ladders to round robins: choose a format, schedule it and keep players engaged all six weeks.',cover:['Format chooser','A season calendar template','Keeping the bottom third playing']},
+];
+const PAST=[
+  {id:'p1',type:'lab',title:'Warm-ups that wake up an early group',date:'19 Nov',len:'58 min',host:'Priya Raman'},
+  {id:'p5',type:'webinar',title:'Ask the coaches: November edition',date:'17 Nov',len:'47 min',host:'Luis Moreno',time:'7:00–8:00 PM'},
+  {id:'p2',type:'webinar',title:'Reading the kitchen: teaching patience at the net',date:'12 Nov',len:'61 min',host:'Dana Whitfield'},
+  {id:'p3',type:'workshop',title:'Your coaching page: photos, copy and a booking link',date:'5 Nov',len:'84 min',host:'Luis Moreno'},
+  {id:'p4',type:'lab',title:'Handling the player who always argues the line call',date:'29 Oct',len:'55 min',host:'Priya Raman'},
+];
+const VIDEOS=[
+  {id:'v1',kind:'tip',title:'Feeding drill: 4 players, 1 basket, no waiting',len:'6 min',topic:'Drills & tactics'},
+  {id:'v2',kind:'tip',title:'Fixing the backhand dink that floats',len:'4 min',topic:'Technique'},
+  {id:'v3',kind:'tip',title:'How to open a clinic in the first 3 minutes',len:'5 min',topic:'Clinics'},
+  ...PAST.map(p=>({id:p.id,kind:'replay',stype:p.type,title:p.title,len:p.len,topic:'Session replay'})),
+  {id:'v4',kind:'tip',title:'Serving targets for intermediate groups',len:'7 min',topic:'Drills & tactics'},
+];
+const TOOLKIT=[
+  {id:'t1',kind:'template',title:'Private-lesson rate card',topic:'Pricing',fmt:'Copy link',lab:'s2',sum:'A one-page rate card with three price points, packages and your cancellation terms.'},
+  {id:'t2',kind:'playbook',title:'Beginner clinic: weeks 1–4',topic:'Clinics',fmt:'PDF',lab:'s1',sum:'Four ready-to-run beginner sessions, each ending with a clear next step to book.'},
+  {id:'t3',kind:'worksheet',title:'Player goal-setting sheet',topic:'Player development',fmt:'PDF',lab:'p4',sum:'Agree three goals with each player and check in on them every four weeks.'},
+  {id:'t4',kind:'template',title:'Trial-lesson follow-up emails',topic:'Marketing',fmt:'Copy link',lab:'s4',sum:'Three short messages to send after a trial lesson, with timing for each.'},
+  {id:'t5',kind:'guide',title:'Insurance and waivers checklist',topic:'Business',fmt:'PDF',sum:'What to have in place before you coach at a new venue or start a league.'},
+  {id:'t6',kind:'playbook',title:'Round-robin league formats',topic:'Clinics',fmt:'PDF',lab:'s5',sum:'Ladders, round robins and king-of-the-court, with when to use each.'},
+  {id:'t7',kind:'worksheet',title:'Session reflection log',topic:'Player development',fmt:'Sheet',lab:'p1',sum:'Five minutes after each session: what worked, what didn’t, what to change.'},
+  {id:'t8',kind:'template',title:'Club social media calendar',topic:'Marketing',fmt:'Copy link',lab:'p3',sum:'A month of posts for your club or coaching page, with photo ideas.'},
+];
+
+const CATS=[
+  {slug:'drills',name:'Drills & tactics',d:'Drills, patterns and game plans that work with real groups.',icon:'target',c:'var(--primary-soft)',t:'var(--primary-text)'},
+  {slug:'business',name:'Business',d:'Pricing, packages, bookings and making coaching pay.',icon:'card',c:'var(--sun-soft)',t:'#8A5A00'},
+  {slug:'facilities',name:'Facilities',d:'Courts, gyms, equipment and working with your venue.',icon:'pin',c:'var(--pine-soft)',t:'var(--pine)'},
+  {slug:'development',name:'Player development',d:'Helping players set goals, improve and stay with you.',icon:'users',c:'#EDE7F6',t:'#5B3A8C'},
+];
+const MEMBERS=[
+  {id:'m1',name:'Tomás Herrera',club:'Valencia Pickle Club',country:'Spain',cert:'Level 2',since:'2018',spec:'Group clinics',bio:'Running four clinics a week and a growing junior group. Always looking for new feeding drills.'},
+  {id:'m2',name:'Aisha Bello',club:'Lagos Racquet Centre',country:'Nigeria',cert:'Level 1',since:'2022',spec:'Beginners',bio:'Building pickleball from scratch at a tennis club. Most of my players are converting tennis players.'},
+  {id:'m3',name:'Grace Liu',club:'Harbourside Courts',country:'Australia',cert:'Level 3',since:'2015',spec:'Advanced play',bio:'Former tennis pro, now coaching 4.0+ players and tournament prep.'},
+  {id:'m4',name:'Sam O’Neill',club:'Dublin Indoor Pickleball',country:'Ireland',cert:'Not certified yet',since:'2023',spec:'Indoor leagues',bio:'Part-time coach, full-time league organiser. Ask me about ladders.'},
+  {id:'m5',name:'Hamza Qureshi',club:'Karachi Gymkhana',country:'Pakistan',cert:'Level 2',since:'2020',spec:'Private lessons',bio:'Mostly private lessons for adults new to racquet sports.'},
+  {id:'m6',name:'Ellie Martin',club:'Asheville Rec Center',country:'United States',cert:'Level 2',since:'2017',spec:'Seniors',bio:'Coaching 55+ players three mornings a week. Warm-ups are my specialty.'},
+];
+const TOPICS=[
+  {id:'warmups',t:'Warm-ups for an early-morning group',b:'My 6:30 group is half asleep for the first 15 minutes. What warm-up wakes them up fastest?',when:'Started yesterday',cat:'drills',replies:7,by:'m6',views:142,staff:'Start with movement, not hitting: two minutes of split-step and shuffle ladders, then mini-singles at the kitchen. Players warm up faster when they are moving their feet and laughing. We cover this in the “Warm-ups that wake up an early group” replay.'},
+  {id:'ballmachine',t:'Is a ball machine worth it for a solo coach?',b:'Thinking about one for private lessons and solo practice. Was it worth the cost for you?',when:'Started 2 days ago',cat:'business',replies:12,by:'m5',views:308},
+  {id:'dinking',t:'Dinking patterns for players stuck at 3.0',b:'My 3.0 group can keep a dink rally going but never builds pressure. Which patterns helped yours?',when:'Started 3 days ago',cat:'drills',replies:0,by:'m1',views:57},
+  {id:'gymlines',t:'Indoor gym lines: how do you handle overlapping courts?',b:'We share a basketball gym and the lines are a mess. Tape colours? Cones?',when:'Started last week',cat:'facilities',replies:5,by:'m4',views:96},
+  {id:'goals',t:'How often do you review goals with regular players?',b:'I set goals at the start but rarely revisit them. Monthly? Every lesson?',when:'Started last week',cat:'development',replies:9,by:'m3',views:174},
+  {id:'packages',t:'5-lesson or 10-lesson packages?',b:'Trying to decide which to offer first. Does a bigger package scare people off?',when:'Started 2 weeks ago',cat:'business',replies:14,by:'m2',views:411},
+];
+const REPLIES=[
+  {by:'m3',when:'20 h ago',b:'Mini-singles at the kitchen line, cross-court only. Nobody can stand still and it gets them talking.',likes:12},
+  {by:'m1',when:'18 h ago',b:'I play upbeat music for the first 10 minutes. Sounds silly, works every time.',likes:8},
+  {by:'m4',when:'15 h ago',b:'“Around the world” dinking — everyone rotates after each shot. Wakes the brain up as well as the legs.',likes:5},
+  {by:'m2',when:'9 h ago',b:'Saving this. My 7am group has the same problem — will try the split-step ladders tomorrow.',likes:2},
+];
+const AREAS=['Teaching technique','Running groups','Player development','Business & pricing','Marketing yourself'];
+const CONF_Q=[
+  {area:'Teaching technique',s:'I can break down any stroke into steps a beginner can follow.'},
+  {area:'Running groups',s:'I can keep eight players active and learning for a full session.'},
+  {area:'Player development',s:'I set goals with my players and track how they progress.'},
+  {area:'Business & pricing',s:'I know what my time is worth and charge accordingly.'},
+  {area:'Marketing yourself',s:'New players can find me and know why to book me.'},
+];
+const SCALE=['Not yet','A little','Somewhat','Mostly','Fully'];
+const SITU=[
+  {q:'A player in your beginner clinic keeps standing at the baseline after the return. What do you do first?',o:['Stop the drill and explain the rule to the group','Walk them forward and show the spot, then restart','Add a target in the kitchen to aim at','Let them discover it in game play'],best:1,why:'Showing the spot in context fixes it for that player without stopping six others. Explain the “why” at the next water break.'},
+  {q:'A regular asks for a discount because they “come every week”. What’s your move?',o:['Give them 20% off','Offer a prepaid package that rewards commitment','Say no, prices are prices','Ask them to bring a friend instead'],best:1,why:'A package rewards loyalty while protecting your rate — and gets the money up front.'},
+  {q:'Your 6-week league has three players who keep losing every match. What do you change?',o:['Nothing — they signed up for it','Swap to a ladder so they meet players at their level','Pair them with the strongest players','Refund them'],best:1,why:'A ladder gives everyone close matches, which is what keeps players coming back.'},
+];
+let CONF=[4,3,2,2,3];
+
+/* ---------------- helpers ---------------- */
+const $=(s,r=document)=>r.querySelector(s);
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+function toast(msg){const t=$('#toast');t.innerHTML=ic('check')+msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400)}
+function go(h){location.hash=h}
+const typeName={lab:'Lab',workshop:'Workshop',webinar:'Webinar'};
+const typeChip=t=>`<span class="chip ${t==='lab'?'p':t==='workshop'?'pine':'sun'}">${typeName[t]}</span>`;
+const initials=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
+
+/* ---------------- PUBLIC ---------------- */
+function pubHeader(){
+  return `<header class="pub-head"><div class="wrap">${LOGO}
+  <nav class="pub-nav" aria-label="On this page">${[['how','How it works'],['inside','What’s inside'],['membership','Membership'],['faq','Questions']].map(([i,l])=>`<a href="#/" data-scroll="${i}">${l}</a>`).join('')}</nav>
+  <div class="row" style="margin-left:auto"><a href="#/signin" class="sm" style="font-weight:600;padding:10px">Sign in</a><a href="#/pricing" class="btn btn-primary btn-sm">Join</a></div></div></header>`;
+}
+function footer(){
+  return `<footer class="foot"><div class="wrap"><div class="foot-grid">
+  <div><a href="#/" class="logo" style="color:#fff">${MARK}Rallyhouse</a><p class="sm" style="margin-top:14px;max-width:34ch;opacity:.7">The year-round membership for pickleball coaches who want to coach better and earn a living doing it.</p></div>
+  <div><h4>Membership</h4><ul><li><a href="#/pricing">Pricing</a></li><li><a href="#/signin">Sign in</a></li><li><a href="#/join">Join</a></li></ul></div>
+  <div><h4>Rallyhouse</h4><ul><li><a href="#/">Certification</a></li><li><a href="#/">Mentorship</a></li><li><a href="#/support">Support</a></li></ul></div>
+  <div><h4>Legal</h4><ul><li><a href="#/policy/terms">Terms</a></li><li><a href="#/policy/privacy">Privacy</a></li><li><a href="#/policy/refunds">Refund policy</a></li></ul></div>
+  </div><p class="xs" style="margin-top:48px;opacity:.5">© 2026 Rallyhouse Coaching Co. Prototype — all names and data are fictional.</p></div></footer>`;
+}
+function joinLabel(){return OFFER.seats>0?'Become a founding member':'Join the waitlist'}
+
+function landing(){
+  return `${pubHeader()}<main class="fade">
+  <section class="hero"><div class="wrap">
+    <div class="hero-grid">
+      <h1>Coach better. <em>Earn more.</em> Never alone.</h1>
+      <div class="grid" style="gap:22px;padding-bottom:.4em">
+        <p class="lede muted" style="max-width:34em">Rallyhouse is the annual membership for working pickleball coaches: live online sessions with our coaching team, a Toolkit you can take straight onto court, and coaches in thirty countries working on the same problems you are.</p>
+        <div class="row wrapf" style="gap:24px"><a href="#/pricing" class="btn btn-primary btn-lg">${joinLabel()}${ic('arrow')}</a><a href="#/" data-scroll="inside" class="link">See what’s inside</a></div>
+      </div>
+    </div>
+    <dl class="terms">
+      <div><dt class="sm muted">Founding first year</dt><dd class="metric tab" style="margin:4px 0 0">${money(OFFER.price)} <small class="sm muted" style="font-weight:400">USD</small></dd></div>
+      <div><dt class="sm muted">Original price</dt><dd class="metric tab" style="margin:4px 0 0"><s class="muted">${money(OFFER.was)}</s> <small class="sm muted" style="font-weight:400">save ${money(OFFER.was-OFFER.price)}</small></dd></div>
+      <div><dt class="sm muted">Founding seats left</dt><dd class="metric tab" style="margin:4px 0 0">${OFFER.seats} <small class="sm muted" style="font-weight:400">of ${OFFER.cap}</small></dd></div>
+    </dl>
+    <figure class="hero-art" style="margin-inline:0">${HERO_ART}</figure>
+  </div></section>
+
+  <section class="section" id="how"><div class="wrap split">
+    <div class="sticky grid" style="gap:12px"><h2>How it works</h2><p class="lede muted" style="max-width:36ch">Joining takes a few minutes. Stop after any step and pick up where you left off.</p></div>
+    <ol class="steps">${[
+      ['Confirm your membership','Check the price and what’s included. Nothing is charged yet.'],
+      ['Add your coach details','Your country and home club. They start your coach profile.'],
+      ['Pay for your year','On Stripe’s secure page. Your membership opens the moment payment is confirmed.'],
+      ['Join your first session','Register for a live session, add it to your calendar, and open the Toolkit before you go.']
+    ].map(([t,b],i)=>`<li><span class="n">0${i+1}</span><div><h3>${t}</h3><p class="muted">${b}</p></div></li>`).join('')}</ol>
+  </div></section>
+
+  <section class="section" id="inside"><div class="wrap">
+    <div class="grid" style="gap:12px;margin-bottom:48px"><h2>What’s inside</h2><p class="lede muted">Three things you’ll use every week, in one membership.</p></div>
+    <div class="two" style="margin-bottom:32px;gap:48px">
+      <div class="grid" style="gap:10px;align-content:start"><h3 class="feature">Live sessions</h3><p class="muted">Labs, workshops and webinars on the practical side of coaching. Register, add it to your calendar, and catch the replay if you miss it.</p></div>
+      <ul class="dots" style="align-self:center">${['Times show in your own time zone','Replays for every past session','Toolkit resources linked to the sessions that use them'].map(x=>`<li>${ic('check')}${x}</li>`).join('')}</ul>
+    </div>
+    <ul class="three" style="list-style:none;padding:0;margin:0">${[['lab','Labs','Work through a real coaching problem together.'],['workshop','Workshops','Build something you take back to your courts.'],['webinar','Webinars','Learn from our coaching team, then ask questions.']].map(([t,n,l],i)=>`<li class="grid" style="gap:6px">${cover(t,n,{seed:i+2})}<p style="font-weight:600;margin-top:8px">${n}</p><p class="sm muted">${l}</p></li>`).join('')}</ul>
+    <div class="two" style="margin-top:80px;padding-top:80px;border-top:1px solid var(--line);gap:64px">
+      <article class="grid" style="gap:20px;align-content:start"><h3 class="feature">Toolkit</h3><p class="muted">Templates, playbooks and worksheets for planning clinics, pricing lessons and following up with new players.</p>
+        <div class="two" style="grid-template-columns:1fr 1fr;gap:16px">${cover('template','Pricing',{seed:4})}${cover('playbook','Clinics',{seed:7})}</div></article>
+      <article class="grid" style="gap:20px;align-content:start"><h3 class="feature">Replays &amp; materials</h3><p class="muted">Every finished session keeps its replay and the files shared in it, on the session’s own page.</p>${cover('workshop','',{replay:true,seed:5})}</article>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <h2 style="margin-bottom:48px">More ways we help coaches</h2>
+    <ul class="three" style="list-style:none;padding:0;margin:0;gap:40px">${[
+      ['workshop','Certification','Earn a coaching level.','Levels 1 to 3, through Rallyhouse courses and on-court assessment.','Explore certification',true],
+      ['webinar','Mentorship','Sharpen your own coaching.','A senior coach works with you one to one for twelve weeks.','Explore mentorship',true],
+      ['lab','Rallyhouse membership','Keep learning all year.','Live sessions, a Toolkit and a community of coaches.','See the membership',false]
+    ].map(([k,n,l,d,c,e],i)=>`<li class="grid" style="gap:6px;align-content:start">${cover(k,'',{seed:i*3+1})}<h3 class="feature" style="margin-top:16px">${n}</h3><p class="lede">${l}</p><p class="muted">${d}</p><a href="#/" ${e?'':'data-scroll="membership"'} class="row" style="gap:4px;color:var(--primary-text);font-weight:600;margin-top:6px">${c}${ic(e?'ext':'chev')}</a></li>`).join('')}</ul>
+    <p class="sm muted" style="margin-top:40px;padding-top:20px;border-top:1px solid var(--line)">Membership is separate from certification. Joining Rallyhouse never awards a certification level.</p>
+  </div></section>
+
+  <section class="section membership-band" id="membership"><div class="wrap two" style="gap:64px">
+    <div class="grid" style="gap:14px;align-content:start">
+      <span class="chip p" style="justify-self:start">${ic('star')} Founding offer</span>
+      <h2>Founding membership</h2>
+      <p class="lede muted">One annual membership for coaches, on the business and craft of pickleball coaching.</p>
+      <p class="price-big tab" style="margin-top:20px">${money(OFFER.price)}</p>
+      <p class="lede">USD for your first year</p>
+      <p class="muted">Original price <s>${money(OFFER.was)}</s> · save ${money(OFFER.was-OFFER.price)}</p>
+      <a href="#/pricing" class="btn btn-primary btn-lg" style="justify-self:start;margin-top:20px">${joinLabel()}${ic('arrow')}</a>
+      <div style="max-width:320px;margin-top:12px"><div class="seat-bar"><i style="width:${(1-OFFER.seats/OFFER.cap)*100}%"></i></div><p class="sm muted tab" style="margin-top:8px">${OFFER.seats} of ${OFFER.cap} founding seats left</p></div>
+    </div>
+    <div class="card pad" style="align-self:start"><h3 style="font-size:20px;margin-bottom:16px">Included</h3>
+      <ul class="dots">${['Live online sessions led by our coaching team, with replays','The full Toolkit of templates, playbooks and worksheets','Your own coach profile and shareable coach card','Community: request topics and reply alongside other coaches','A personal development plan from your coaching check-in','Founding member badge on your profile'].map(x=>`<li>${ic('check')}${x}</li>`).join('')}</ul>
+      <hr class="rule" style="margin:20px 0"><p class="xs muted">Renews at the standard annual price unless you cancel. 14-day refund window. Prices in USD; local taxes may apply.</p></div>
+  </div></section>
+
+  <section class="section" id="faq"><div class="wrap split">
+    <div class="sticky"><h2>Questions</h2></div>
+    <div class="faq">${[
+      ['Who is Rallyhouse for?','Working pickleball coaches — full-time or part-time — who want practical help running sessions, pricing lessons and growing their player base.'],
+      ['What if I miss a live session?','Every session is recorded. The replay and any materials appear on the session’s page within a day.'],
+      ['Does membership certify me?','No. Membership is separate from certification and never awards a level. Certification runs through its own courses and assessment.'],
+      ['What happens after my first year?','Your membership renews at the standard annual price. You can turn off renewal any time from Membership.'],
+      ['Can I get a refund?','Yes — within 14 days of paying, if you haven’t found it useful, we refund in full.'],
+    ].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+  </div></section>
+  </main>${footer()}`;
+}
+
+function pricing(){
+  return `${pubHeader()}<main class="wrap fade"><div class="pricing-grid">
+  <div class="grid" style="gap:16px;align-content:start">
+    <a href="#/" class="row sm muted" style="gap:6px">${ic('back')}Back</a>
+    <span class="chip p" style="justify-self:start">Founding offer</span>
+    <h1 style="font-size:clamp(36px,2vw + 24px,56px);line-height:1.05;letter-spacing:-.04em">Confirm your membership</h1>
+    <p class="lede muted" style="max-width:40ch">Check the price and what’s included. Nothing is charged until you pay on Stripe.</p>
+    <div class="card pad" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:14px">Included</h3>
+      <ul class="dots">${['Live online sessions led by our coaching team, with replays','The full Toolkit of templates, playbooks and worksheets','Your own coach profile and coach card','Community: request topics and reply alongside other coaches','Founding member recognition on your profile'].map(x=>`<li>${ic('check')}${x}</li>`).join('')}</ul></div>
+  </div>
+  <aside class="card pad" style="align-self:start;position:sticky;top:96px">
+    <p class="sm muted">Founding membership · first year</p>
+    <p class="price-big tab" style="font-size:72px;margin:8px 0">${money(OFFER.price)}</p>
+    <p class="muted">USD · original <s>${money(OFFER.was)}</s></p>
+    <div style="margin:20px 0"><div class="seat-bar"><i style="width:${(1-OFFER.seats/OFFER.cap)*100}%"></i></div><p class="sm muted tab" style="margin-top:8px">${OFFER.seats} of ${OFFER.cap} founding seats left</p></div>
+    <a href="#/join" class="btn btn-primary btn-lg btn-block">Confirm and add coach details${ic('arrow')}</a>
+    <p class="xs muted" style="margin-top:14px;text-align:center">${ic('lock')} Secure payment by Stripe</p>
+  </aside></div></main>${footer()}`;
+}
+
+function authShell(inner,art='Join coaches in 30 countries who keep getting better.'){
+  return `<div class="auth fade"><aside class="auth-art">${LOGO.replace('class="logo"','class="logo" style="color:#fff"').replace('logo-mark"','logo-mark" style="background:#fff"').replace(/stroke="#fff"/g,'stroke="#D54D20"').replace(/fill="#fff"/g,'fill="#D54D20"')}
+    <div><h2>${art}</h2><p style="margin-top:16px;opacity:.85;max-width:36ch">Live sessions, a practical Toolkit and a community of coaches — all in one membership.</p></div>
+    <p class="sm" style="opacity:.75">“The pricing workshop paid for my year in a week.” — a founding member</p>
+    <div class="ball" style="color:#fff">${BALL}</div></aside>
+    <main class="auth-main"><div class="row between" style="margin-bottom:24px"><span class="hide-lg">${LOGO}</span><a href="#/" class="sm muted">Back to site</a></div><div class="auth-box">${inner}</div></main></div>`;
+}
+
+function join(step){
+  step=+step||1;
+  const bar=`<div class="stepper">${[1,2,3].map(i=>`<span class="${i<=step?'on':''}"></span>`).join('')}</div><p class="sm muted" style="margin-bottom:6px">Step ${step} of 3</p>`;
+  if(step===1) return authShell(`${bar}<h1>Your account</h1><p class="muted" style="margin-bottom:24px">Your name and the email you’ll sign in with.</p>
+    <form class="grid" style="gap:16px" data-next="#/join/2">
+      <div class="field"><label for="n">Full name</label><input id="n" class="input" required value="Maya Okafor"><span class="hint">As you want other coaches to see it.</span></div>
+      <div class="field"><label for="e">Email address</label><input id="e" type="email" class="input" required value="maya@courtside.club"><span class="hint">We send your receipt and sign-in links here.</span></div>
+      <div class="two" style="gap:12px"><div class="field"><label for="p1">Password</label><input id="p1" type="password" class="input" required value="password1"></div><div class="field"><label for="p2">Confirm password</label><input id="p2" type="password" class="input" required value="password1"></div></div>
+      <button class="btn btn-primary btn-lg btn-block" style="margin-top:8px">Create account${ic('arrow')}</button>
+      <p class="sm muted" style="text-align:center">Already a member? <a class="link" href="#/signin">Sign in</a></p></form>`);
+  if(step===2) return authShell(`${bar}<h1>Confirm your email</h1><p class="muted" style="margin-bottom:24px">We sent a 6-digit code to <b style="color:var(--ink)">maya@courtside.club</b>.</p>
+    <form class="grid" style="gap:16px" data-next="#/join/3"><div class="field"><label>Code from your email</label><div class="otp">${[4,8,1,9,2,6].map(n=>`<input inputmode="numeric" maxlength="1" value="${n}" aria-label="Digit">`).join('')}</div></div>
+    <button class="btn btn-primary btn-lg btn-block">Confirm email${ic('arrow')}</button><p class="sm muted" style="text-align:center">Didn’t get it? <button type="button" class="link" style="border:0;background:none" data-toast="A new code is on its way">Send a new one</button></p></form>`);
+  return authShell(`${bar}<h1>Your coach details</h1><p class="muted" style="margin-bottom:24px">Your country and club, for your coach profile.</p>
+    <form class="grid" style="gap:16px" data-next="#/checkout">
+      <div class="field"><label for="c">Country</label><select id="c" class="input"><option>Portugal</option><option>United States</option><option>United Kingdom</option><option>Spain</option><option>Australia</option><option>Pakistan</option></select><span class="hint">Choose the country where you coach.</span></div>
+      <div class="field"><label for="club">Home club / facility</label><input id="club" class="input" value="Lisbon Paddle & Pickle"></div>
+      <label class="check"><input type="checkbox" required checked> I understand membership is separate from certification and credential verification.</label>
+      <button class="btn btn-primary btn-lg btn-block">Confirm and continue to payment${ic('arrow')}</button></form>`);
+}
+
+function checkout(){
+  return `${pubHeader()}<main class="wrap fade"><div class="pricing-grid">
+  <div class="grid" style="gap:20px;align-content:start">
+    <a href="#/join/3" class="row sm muted" style="gap:6px">${ic('back')}Coach details</a>
+    <h1 style="font-size:clamp(34px,2vw + 22px,48px);letter-spacing:-.04em;line-height:1.05">Before you pay</h1>
+    <p class="lede muted">Check your order, accept the policies, then pay on Stripe.</p>
+    <div class="card pad"><h3 style="font-size:18px;margin-bottom:8px">Coach details</h3>
+      <dl class="dl"><div><dt>Name</dt><dd>${S.user.name}</dd></div><div><dt>Email</dt><dd>${S.user.email}</dd></div><div><dt>Country</dt><dd>${S.user.country}</dd></div><div><dt>Home club</dt><dd>${S.user.club}</dd></div></dl></div>
+    <div class="card pad grid" style="gap:12px"><h3 style="font-size:18px">Accept the policies</h3>
+      <label class="check"><input type="checkbox" checked id="pol1"> I agree to the <a class="link" href="#/policy/terms">Terms of membership</a> and <a class="link" href="#/policy/privacy">Privacy policy</a>.</label>
+      <label class="check"><input type="checkbox" checked id="pol2"> I understand my membership renews yearly unless I turn renewal off, and I’ve read the <a class="link" href="#/policy/refunds">Refund policy</a>.</label></div>
+  </div>
+  <aside class="card pad" style="align-self:start;position:sticky;top:96px"><h3 style="font-size:18px;margin-bottom:8px">Order summary</h3>
+    <div class="summary-row"><span>Original annual price</span><span class="tab">${money(OFFER.was)}</span></div>
+    <div class="summary-row"><span>First-year saving</span><span class="tab" style="color:var(--ok)">−${money(OFFER.was-OFFER.price)}</span></div>
+    <div class="summary-row" style="border:0;font-weight:700;font-size:18px"><span>Due today</span><span class="tab">${money(OFFER.price)} USD</span></div>
+    <button class="btn btn-primary btn-lg btn-block" id="payBtn" style="margin-top:12px">${ic('lock')}Continue to payment</button>
+    <p class="xs muted" style="margin-top:12px;text-align:center">You’ll pay on Stripe’s secure page and come straight back.</p></aside></div></main>`;
+}
+function processing(){
+  setTimeout(()=>{if(location.hash==='#/checkout/processing'){S.joined=true;S.signedIn=true;save();go('#/welcome')}},2200);
+  return `<main class="fade" style="min-height:100dvh;display:grid;place-items:center;padding:20px"><div class="grid" style="justify-items:center;gap:20px;text-align:center;max-width:420px"><div class="spinner"></div><h1 style="font-size:30px">Confirming your payment…</h1><p class="muted">This usually takes a few seconds. Please keep this page open.</p></div></main>`;
+}
+function welcome(){
+  return `<main class="fade" style="min-height:100dvh;display:grid;place-items:center;padding:24px"><div class="grid" style="max-width:560px;gap:20px">
+  ${LOGO}<span class="chip ok" style="justify-self:start">${ic('check')}Payment confirmed</span>
+  <h1 style="font-size:clamp(38px,2vw + 26px,56px);line-height:1.02;letter-spacing:-.045em">Welcome to Rallyhouse, ${S.user.first}.</h1>
+  <p class="lede muted">Your membership is active. Live sessions, a practical Toolkit and coaches working on the same problems, starting now.</p>
+  <div class="card pad"><h3 style="font-size:18px;margin-bottom:6px">Next, get set up</h3><p class="sm muted" style="margin-bottom:16px">Start now, or any time from Home.</p>${setupList()}</div>
+  <div class="row wrapf"><a href="#/check-in" class="btn btn-primary btn-lg">Start your check-in${ic('arrow')}</a><a href="#/home" class="btn btn-ghost btn-lg">Go to Home</a></div></div></main>`;
+}
+function signin(){
+  return authShell(`<h1>Sign in</h1><p class="muted" style="margin-bottom:24px">Welcome back. Use the email you joined with.</p>
+  <form class="grid" style="gap:16px" data-signin><div class="field"><label for="se">Email address</label><input id="se" class="input" type="email" value="maya@courtside.club"></div>
+  <div class="field"><div class="row between"><label for="sp">Password</label><a href="#/forgot" class="sm link">Forgot password?</a></div><input id="sp" type="password" class="input" value="password1"></div>
+  <button class="btn btn-primary btn-lg btn-block">Sign in${ic('arrow')}</button>
+  <hr class="rule" style="margin:8px 0"><p class="sm muted" style="text-align:center">Invited as a pilot member? <a class="link" href="#/forgot">Set up your account</a></p>
+  <p class="sm muted" style="text-align:center">New here? <a class="link" href="#/pricing">Become a member</a></p></form>`,'Good to see you back on court.');
+}
+function forgot(){
+  return authShell(`<h1>Reset your password</h1><p class="muted" style="margin-bottom:24px">Enter your email and we’ll send a code to set a new password.</p>
+  <form class="grid" style="gap:16px" data-next="#/reset"><div class="field"><label for="fe">Email address</label><input id="fe" class="input" type="email" value="maya@courtside.club"></div><button class="btn btn-primary btn-lg btn-block">Send code</button><a href="#/signin" class="sm muted" style="text-align:center">Back to sign in</a></form>`);
+}
+function reset(){
+  return authShell(`<h1>Choose a new password</h1><p class="muted" style="margin-bottom:24px">Enter the code we emailed and your new password.</p>
+  <form class="grid" style="gap:16px" data-next="#/signin" data-msg="Password updated — sign in with it now"><div class="field"><label>Code</label><div class="otp">${[3,0,7,1,5,5].map(n=>`<input maxlength="1" value="${n}" aria-label="Digit">`).join('')}</div></div>
+  <div class="field"><label for="np">New password</label><input id="np" type="password" class="input" value="newpassword"><span class="hint">At least 8 characters.</span></div><button class="btn btn-primary btn-lg btn-block">Save password</button></form>`);
+}
+function policy(k){
+  const t={terms:'Terms of membership',privacy:'Privacy policy',refunds:'Refund policy'}[k]||'Policy';
+  return `${pubHeader()}<main class="wrap fade" style="max-width:760px;padding-block:64px 96px"><p class="sm muted">Last updated 1 November 2026</p><h1 style="font-size:44px;letter-spacing:-.04em;margin:8px 0 24px">${t}</h1>
+  ${['Summary','What this covers','Your rights','Contact us'].map(h=>`<h2 style="font-size:22px;margin:32px 0 10px">${h}</h2><p class="muted">This is placeholder policy copy for the prototype. The real document explains, in plain language, how Rallyhouse handles your membership, your data and your payments, and what you can expect from us in return.</p>`).join('')}</main>${footer()}`;
+}
+
+/* ---------------- MEMBER SHELL ---------------- */
+const NAV=[
+  ['Learn',[['home','Home','home'],['sessions','Sessions','cal'],['videos','Videos','play'],['toolkit','Toolkit','book'],['community','Community','users'],['development','Development','target']]],
+  ['You',[['membership','Membership','card'],['profile','Profile','user'],['settings','Settings','sliders'],['support','Support','help']]],
+];
+function shell(active,title,body){
+  return `<div class="app">
+  <div class="scrim" id="scrim"></div>
+  <aside class="side" id="side" aria-label="Main">${LOGO}
+    ${NAV.map(([g,items])=>`<div class="nav-label">${g}</div>${items.map(([k,l,i])=>`<a href="#/${k}" class="nav-item ${active===k?'active':''}" ${active===k?'aria-current="page"':''}>${ic(i)}${l}</a>`).join('')}`).join('')}
+    <div class="side-foot"><div class="me"><span class="avatar">${initials(S.user.name)}</span><div style="min-width:0;flex:1"><p class="sm" style="font-weight:600">${S.user.name}</p><p class="xs muted">Founding member</p></div><button class="icon-btn" style="width:34px;height:34px" aria-label="Sign out" data-signout>${ic('out')}</button></div></div>
+  </aside>
+  <div class="main">
+    <header class="top"><button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">${ic('menu')}</button>
+      <label class="search">${ic('search')}<span class="sr">Search</span><input placeholder="Search sessions, videos and the Toolkit"></label>
+      <div class="row" style="margin-left:auto;gap:8px"><button class="icon-btn" aria-label="Notifications" data-toast="No new notifications">${ic('bell')}<span class="dot"></span></button><a href="#/profile" class="avatar" style="width:42px;height:42px" aria-label="Your profile">${initials(S.user.name)}</a></div></header>
+    <main class="page fade" id="main">${title?`<div class="ph"><div><h1>${title[0]}</h1>${title[1]?`<p class="muted">${title[1]}</p>`:''}</div>${title[2]||''}</div>`:''}${body}</main>
+  </div></div>`;
+}
+function setupSteps(){
+  return [
+    ['Activate your membership',true,'#/membership'],
+    ['Tell us about your coaching',S.checkin,'#/check-in'],
+    ['Rate your confidence',S.assessDone.confidence,'#/assess/confidence'],
+    ['Try the coaching situations',S.assessDone.situations,'#/assess/situations'],
+    ['Finish your coach profile',S.checkin,'#/profile/edit'],
+    ['Register for a live session',S.registered.size>0,'#/sessions'],
+  ];
+}
+function setupList(){
+  return `<ol class="setup-list">${setupSteps().map(([t,d,h],i)=>`<li><a href="${h}"><span class="tick ${d?'done':''}">${d?ic('check'):i+1}</span><span style="flex:1;font-weight:500;${d?'color:var(--muted);text-decoration:line-through':''}">${t}</span>${ic('chev','muted')}</a></li>`).join('')}</ol>`;
+}
+function sessionRow(s,compact){
+  const reg=S.registered.has(s.id);
+  return `<div class="s-row"><div class="date-tile"><b>${s.mon}</b><span>${s.day}</span></div>
+  <div class="meta"><div class="row" style="gap:8px;margin-bottom:4px">${typeChip(s.type)}${reg?'<span class="chip ok">Registered</span>':''}</div><a href="#/session/${s.id}"><h3>${s.title}</h3></a>
+  <p class="sm muted">${s.d} ${s.day} ${s.mon.charAt(0)+s.mon.slice(1).toLowerCase()} · ${s.time} · Lisbon time${compact?'':` · with ${s.host}`}</p></div>
+  ${compact?'':`<button class="btn btn-sm ${reg?'btn-ghost':'btn-primary'}" data-reg="${s.id}">${reg?'Registered':'Register'}</button>`}</div>`;
+}
+
+function home(){
+  const steps=setupSteps(), done=steps.filter(s=>s[1]).length;
+  const next=SESSIONS.find(s=>S.registered.has(s.id))||SESSIONS[0];
+  const reg=S.registered.has(next.id);
+  return shell('home',null,`
+  <div class="welcome" style="margin-bottom:24px"><div class="bg" style="color:#fff">${BALL}</div>
+    <p class="sm" style="opacity:.85">Good evening</p><h2 style="margin:6px 0 10px">Welcome back, ${S.user.first}.</h2><p style="opacity:.9;max-width:46ch">${done===steps.length?'You’re all set. Your next session is below.':`You’re ${done} of ${steps.length} steps into getting set up.`}</p></div>
+  <div class="cols">
+    <div class="grid" style="gap:24px;align-content:start">
+      <section class="card pad"><div class="row between wrapf" style="margin-bottom:16px"><h2 style="font-size:22px">Your next session</h2><a href="#/sessions" class="sm link">All sessions</a></div>
+        <div class="two" style="gap:20px;align-items:center"><a href="#/session/${next.id}">${cover(next.type,typeName[next.type],{seed:3})}</a>
+        <div class="grid" style="gap:8px"><h3 style="font-size:20px;line-height:1.25">${next.title}</h3><p class="sm muted">${ic('clock')} ${next.d} ${next.day} Dec · ${next.time} · Lisbon time</p><p class="sm muted">with ${next.host}</p>
+        <div class="row wrapf" style="margin-top:8px">${reg?`<span class="chip ok">${ic('check')}Registered</span><button class="btn btn-sm btn-ghost" data-toast="Added to your calendar">${ic('cal')}Add to calendar</button>`:`<button class="btn btn-sm btn-primary" data-reg="${next.id}">Register</button>`}</div></div></div></section>
+      <section><div class="row between" style="margin-bottom:14px"><h2 style="font-size:22px">Explore</h2></div>
+        <div class="cards3">${[['sessions','Sessions','Live with our coaching team and other coaches, with a replay after.','lab'],['videos','Videos','Coaching tips, training videos and every session’s replay.','webinar'],['toolkit','Toolkit','Templates, guides and checklists for your coaching practice.','workshop']].map(([h,t,d,k],i)=>`<a href="#/${h}" class="card tile" style="padding:14px">${cover(k,'',{seed:i+8})}<h3>${t}</h3><p class="sm muted" style="margin-top:4px">${d}</p></a>`).join('')}</div></section>
+      <section class="card pad"><div class="row between" style="margin-bottom:6px"><h2 style="font-size:22px">From the community</h2><a href="#/community" class="sm link">All topics</a></div>
+        ${TOPICS.slice(0,3).map(topicRow).join('')}</section>
+    </div>
+    <aside class="grid" style="gap:24px;align-content:start">
+      <section class="card pad"><h2 style="font-size:20px">Get set up</h2><div class="row" style="margin:12px 0 8px"><div class="progress" style="flex:1"><i style="width:${done/steps.length*100}%"></i></div><span class="sm tab muted">${done}/${steps.length}</span></div>${setupList()}</section>
+      <section class="card pad"><h2 style="font-size:20px;margin-bottom:10px">Your focus areas</h2>${S.assessDone.confidence?lowest().map(a=>`<div class="focus-card" style="margin-bottom:8px"><p style="font-weight:600">${a.area}</p><p class="xs muted">You rated ${a.v} of 5</p></div>`).join(''):`<p class="sm muted" style="margin-bottom:14px">Rate your confidence in five areas and we’ll point you to where to start.</p><a href="#/assess/confidence" class="btn btn-soft btn-sm">Rate your confidence</a>`}</section>
+      <section class="card pad"><p class="sm muted">Questions about your membership or how something works?</p><a href="#/support" class="btn btn-ghost btn-sm" style="margin-top:12px">Go to Support</a></section>
+    </aside>
+  </div>`);
+}
+const mem=id=>MEMBERS.find(m=>m.id===id)||MEMBERS[0];
+const catOf=slug=>CATS.find(c=>c.slug===slug)||CATS[0];
+function topicRow(t){const m=mem(t.by);return `<a href="#/topic/${t.id}" class="topic"><div class="row wrapf" style="gap:8px;margin-bottom:6px"><span class="chip">${catOf(t.cat).name}</span><span class="xs muted">${t.when} · by ${m.name}</span>${t.staff?'<span class="chip p">Rallyhouse answered</span>':''}</div><h3>${t.t}</h3><p class="sm muted" style="margin-top:4px">${t.b}</p><p class="xs muted" style="margin-top:8px">${ic('msg')} ${t.replies?t.replies+' replies':'No replies yet'} · ${t.views} views</p></a>`}
+
+const BOARD=`<svg viewBox="0 0 166 120" aria-hidden="true"><rect x="7" y="9" width="158" height="110" rx="12" fill="#000" fill-opacity=".16"/><rect x="1" y="1" width="158" height="110" rx="12" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".38" stroke-width="1.5"/><line x1="80" y1="12" x2="80" y2="100" stroke="#fff" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="3 5"/><line x1="58" y1="12" x2="58" y2="100" stroke="#fff" stroke-opacity=".18" stroke-width="1.2"/><line x1="102" y1="12" x2="102" y2="100" stroke="#fff" stroke-opacity=".18" stroke-width="1.2"/><circle cx="31" cy="31" r="7" fill="none" stroke="#fff" stroke-width="2"/><circle cx="31" cy="78" r="7" fill="none" stroke="#fff" stroke-width="2"/><path d="M122 26l10 10M132 26l-10 10M122 72l10 10M132 72l-10 10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M40 34 Q 70 10 108 30" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="4 4"/><path d="M104 25l5 5-7 2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="62" cy="62" r="4.5" fill="#fff"/></svg>`;
+const DAYN={1:'Tue',3:'Thu',5:'Sat',8:'Tue',10:'Thu',14:'Mon',17:'Thu',19:'Sat'};
+const startsIn=s=>{const n=s.day+4;return n===1?'Tomorrow':`In ${n} days`};
+function scover(type,{date,replay,mins}={}){
+  return `<div class="scover ${type}" role="img" aria-label="${typeName[type]}${date?`, ${date.d} ${date.day} ${date.mon}`:''}"><div class="board">${BOARD}</div>
+  ${replay?`<div class="pm"><span>${ic('playf')}</span></div>`:''}
+  ${date?`<span class="dt" aria-hidden="true"><small>${date.d}</small><b>${date.day}</b><small>${date.mon[0]+date.mon.slice(1).toLowerCase()}</small></span>`:''}
+  <span class="fp">${typeName[type]}</span>${replay&&mins?`<span class="mins">${mins}</span>`:''}</div>`;
+}
+function facLine(n){return `<p class="fac"><span aria-hidden="true">${initials(n)}</span>With ${n}</p>`}
+function sessionCard(s){
+  const reg=S.registered.has(s.id);
+  return `<article class="scard">${scover(s.type,{date:s})}
+  <div style="display:flex;flex:1;flex-direction:column;gap:16px"><div style="display:flex;flex:1;flex-direction:column;gap:8px"><div style="display:grid;gap:12px"><h3><a href="#/session/${s.id}" title="${s.title}">${s.title}</a></h3><p class="desc">${s.desc}</p></div>
+  <div class="when"><p><span class="row" style="gap:4px;color:color-mix(in srgb,var(--ink) 85%,transparent)">${ic('cal')}${s.time}</span><span class="soon-txt">${startsIn(s)}</span></p>${facLine(s.host)}</div></div>
+  ${reg?`<div class="sfoot"><button data-toast="Calendar file downloaded" aria-label="Add ${s.title} to my calendar"><span style="font-size:18px;line-height:1">+</span>Add to my calendar</button><span class="reged">${ic('check')}Registered</span></div>`
+       :`<div class="sfoot"><button class="reg" data-reg="${s.id}" aria-label="Register for ${s.title}">${ic('plus')}Register</button>${s.seats?`<span class="xs muted">${s.seats} places left</span>`:''}</div>`}</div></article>`;
+}
+function replayCard(p){
+  return `<article class="scard">${scover(p.type,{replay:true,mins:p.len})}
+  <div style="display:flex;flex:1;flex-direction:column;gap:16px"><div style="display:flex;flex:1;flex-direction:column;gap:8px"><div style="display:grid;gap:12px"><h3><a href="#/watch/${p.id}" title="${p.title}">${p.title}</a></h3><p class="desc">Replay and materials from the ${typeName[p.type].toLowerCase()} on ${p.date}.</p></div>
+  <div class="when"><p><span class="row" style="gap:4px;color:color-mix(in srgb,var(--ink) 85%,transparent)">${ic('cal')}${p.date} · ${p.time||'6:00–7:00 PM'}</span></p>${facLine(p.host)}</div></div>
+  <div class="sfoot"><button onclick="location.hash='#/watch/${p.id}'" tabindex="-1">${ic('playf')}Watch the replay</button><span class="xs muted" style="font-weight:500">${p.len}</span></div></div></article>`;
+}
+function sessions(){
+  const view=S.tab.sessions||'upcoming', layout=S.tab.slayout||'cards', sort=S.tab.ssort||'soonest';
+  const fmt=S.tab.sfmt||'All';
+  const formats=['All','Labs','Workshops','Webinars'], key={Labs:'lab',Workshops:'workshop',Webinars:'webinar'};
+  const cnt=f=>f==='All'?SESSIONS.length:SESSIONS.filter(s=>s.type===key[f]).length;
+  let list=SESSIONS.filter(s=>fmt==='All'||s.type===key[fmt]);
+  if(view==='registered') list=SESSIONS.filter(s=>S.registered.has(s.id));
+  list=[...list].sort((a,b)=>sort==='soonest'?a.day-b.day:b.day-a.day);
+  const sw=`<div class="layout-sw" role="group" aria-label="Layout"><button class="${layout==='cards'?'on':''}" data-tab="slayout:cards">${ic('cards')}Cards</button><button class="${layout==='calendar'?'on':''}" data-tab="slayout:calendar">${ic('cal')}Calendar</button></div>`;
+  let body;
+  if(layout==='calendar') body=calendar(view==='upcoming'?list:view==='registered'?list:[]);
+  else if(view==='past') body=`<div class="scards">${PAST.map(replayCard).join('')}</div>`;
+  else if(!list.length) body=view==='registered'?`<div class="empty"><h3 style="font-size:20px">No sessions yet</h3><p class="muted" style="margin:8px 0 16px">Register for a session and it appears here.</p><button class="btn btn-primary btn-sm" data-tab="sessions:upcoming">See what’s coming up</button></div>`:`<div class="empty"><h3 style="font-size:20px">Nothing in ${fmt.toLowerCase()} yet</h3><p class="muted" style="margin-top:8px">New sessions appear here when they are scheduled.</p></div>`;
+  else body=`<div class="scards">${list.map(sessionCard).join('')}</div>`;
+  const mine=SESSIONS.filter(s=>S.registered.has(s.id)).length;
+  return shell('sessions',null,`
+  <header style="display:grid;gap:4px"><div class="s-head"><h1>Sessions</h1><span class="count-pill">${SESSIONS.length} sessions</span></div>
+  <p class="sm muted">Register for live sessions and add them to your calendar. My sessions keeps the ones you registered for, and Previous sessions has every replay.</p></header>
+  <div class="viewbar"><div class="seg" role="tablist" aria-label="Session views">${[['upcoming','Upcoming'],['registered','My sessions',mine||null],['past','Previous sessions']].map(([k,l,c])=>`<button class="${view===k?'on':''}" data-tab="sessions:${k}" ${view===k?'aria-current="page"':''}>${l}${c?`<span class="cnt">${c}</span>`:''}</button>`).join('')}</div>
+  <span class="times-in">${ic('globe')}Times in <b>Lisbon (WET)</b> <button class="link" style="border:0;background:none;font-size:14px" data-toast="Time zone picker opened">Change</button></span></div>
+  ${layout==='cards'&&view!=='past'?`<div style="display:flex;justify-content:flex-end;padding:8px 0"><button class="sortbtn" data-tab="ssort:${sort==='soonest'?'latest':'soonest'}">${ic('sort')}Sort<span class="xs muted" style="margin-left:4px">· ${sort==='soonest'?'Soonest first':'Latest first'}</span></button></div>`:'<div style="height:8px"></div>'}
+  ${view==='upcoming'?`<div class="fmtrow"><div class="fmt" role="group" aria-label="Session format">${formats.map(f=>`<button class="${fmt===f?'on':''}" aria-pressed="${fmt===f}" data-tab="sfmt:${f}">${f}<span class="cnt">${cnt(f)}</span></button>`).join('')}</div>${sw}</div>`:`<div class="fmtrow" style="justify-content:flex-end">${sw}</div>`}
+  ${body}`);
+}
+function calendar(list){
+  const days=[];for(let i=0;i<35;i++){const d=i;days.push(d>=1&&d<=31?d:'')}
+  const past=[];
+  return `<div class="card pad"><div class="row between" style="margin-bottom:16px"><h2 style="font-size:20px">December 2026</h2><div class="row"><button class="icon-btn" aria-label="Previous month">${ic('back')}</button><button class="icon-btn" aria-label="Next month">${ic('arrow')}</button></div></div>
+  <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="xs muted" style="font-weight:600;padding:4px">${d}</div>`).join('')}
+  ${days.map(d=>{const s=list.filter(x=>x.day===d);return `<div style="min-height:88px;border:1px solid var(--line);border-radius:8px;padding:6px;min-width:0"><div class="xs ${d?'':'muted'}" style="font-weight:600">${d}</div>${s.map(x=>`<a href="#/session/${x.id}" class="xs" title="${x.title}" style="display:block;margin-top:4px;padding:3px 6px;border-radius:5px;background:${x.type==='lab'?'var(--primary-soft)':x.type==='workshop'?'var(--pine-soft)':'var(--sun-soft)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${S.registered.has(x.id)?'✓ ':''}${x.title}</a>`).join('')}</div>`}).join('')}</div>
+  <div class="row wrapf" style="margin-top:14px;gap:14px">${[['Lab','var(--primary-soft)'],['Workshop','var(--pine-soft)'],['Webinar','var(--sun-soft)']].map(([l,c])=>`<span class="xs row" style="gap:6px"><i style="width:12px;height:12px;border-radius:3px;background:${c}"></i>${l}</span>`).join('')}</div></div>`;
+}
+function sessionDetail(id){
+  const s=SESSIONS.find(x=>x.id===id)||SESSIONS[0]; const reg=S.registered.has(s.id);
+  return shell('sessions',null,`<a href="#/sessions" class="row sm muted" style="gap:6px;margin-bottom:20px">${ic('back')}All sessions</a>
+  <div class="cols"><div class="grid" style="gap:24px;align-content:start">
+    ${cover(s.type,typeName[s.type],{seed:6})}
+    <div><div class="row" style="gap:8px;margin-bottom:10px">${typeChip(s.type)}${reg?'<span class="chip ok">Registered</span>':''}</div><h1 style="font-size:clamp(28px,1vw + 22px,38px);line-height:1.1;letter-spacing:-.03em">${s.title}</h1><p class="lede muted" style="margin-top:12px">${s.desc}</p></div>
+    <section class="card pad"><h2 style="font-size:20px;margin-bottom:12px">What we’ll cover</h2><ul class="dots">${s.cover.map(c=>`<li>${ic('check')}${c}</li>`).join('')}</ul></section>
+    <section class="card pad"><h2 style="font-size:20px;margin-bottom:12px">Materials</h2>${(TOOLKIT.filter(t=>t.lab===s.id).length?TOOLKIT.filter(t=>t.lab===s.id):TOOLKIT.slice(4,5)).map(t=>`<a href="#/resource/${t.id}" class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">${ic('file')}<span style="flex:1;font-weight:500">${t.title}</span><span class="chip">${t.fmt}</span></a>`).join('')}<p class="xs muted" style="margin-top:10px">The replay appears here after the session.</p></section>
+  </div>
+  <aside class="card pad" style="align-self:start;position:sticky;top:88px"><div class="row" style="gap:14px;margin-bottom:16px"><div class="date-tile"><b>${s.mon}</b><span>${s.day}</span></div><div><p style="font-weight:600">${s.d} ${s.day} December</p><p class="sm muted">${s.time}</p></div></div>
+    <dl class="dl sm"><div style="grid-template-columns:90px 1fr"><dt>Time zone</dt><dd>Lisbon (WET)</dd></div><div style="grid-template-columns:90px 1fr"><dt>Host</dt><dd>${s.host}</dd></div><div style="grid-template-columns:90px 1fr"><dt>Where</dt><dd>Online · Zoom</dd></div>${s.seats?`<div style="grid-template-columns:90px 1fr"><dt>Seats</dt><dd>${s.seats} left</dd></div>`:''}</dl>
+    <button class="btn btn-lg btn-block ${reg?'btn-ghost':'btn-primary'}" data-reg="${s.id}" style="margin-top:16px">${reg?'Cancel registration':'Register'}</button>
+    ${reg?`<button class="btn btn-soft btn-block" style="margin-top:10px" data-toast="Calendar file downloaded">${ic('cal')}Add to calendar</button><p class="xs muted" style="margin-top:12px;text-align:center">The join link opens 15 minutes before the start.</p>`:''}
+  </aside></div>`);
+}
+function videos(){
+  const f=S.tab.videos||'All';const cats=['All','Session replay','Drills & tactics','Technique','Clinics'];
+  const list=VIDEOS.filter(v=>f==='All'||v.topic===f);
+  return shell('videos',['Videos','Coaching tips, training videos and every session’s replay.'],
+  `<div class="filters">${cats.map(c=>`<button class="${f===c?'on':''}" data-tab="videos:${c}">${c}</button>`).join('')}</div>
+  <div class="cards3">${list.map((v,i)=>`<a href="#/watch/${v.id}" class="tile">${cover(v.kind==='replay'?v.stype:'tip',v.kind==='replay'?'Replay':v.topic,{replay:true,seed:i+2})}<h3>${v.title}</h3><p class="sm muted">${v.len}</p></a>`).join('')}</div>`);
+}
+function watch(id){
+  const v=VIDEOS.find(x=>x.id===id)||VIDEOS[0];
+  return shell('videos',null,`<a href="#/videos" class="row sm muted" style="gap:6px;margin-bottom:20px">${ic('back')}Videos</a>
+  <div class="player">${court(v.kind==='replay'?'replay':'tip',4)}<div class="play cover" style="position:absolute;inset:0;aspect-ratio:auto"><div class="play"><span>${ic('playf')}</span></div></div><div class="ctrl">${ic('playf')}<span class="xs tab">12:04</span><div class="track"><i></i></div><span class="xs tab">${v.len}</span></div></div>
+  <div class="cols" style="margin-top:24px"><div><span class="chip p">${v.topic}</span><h1 style="font-size:30px;letter-spacing:-.03em;margin:10px 0">${v.title}</h1><p class="muted">A short, practical video from the Rallyhouse coaching team. Watch it once through, then try it with your next group and tell the community how it went.</p></div>
+  <aside class="card pad" style="align-self:start"><h2 style="font-size:18px;margin-bottom:10px">Materials</h2>${TOOLKIT.slice(2,4).map(t=>`<a href="#/resource/${t.id}" class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">${ic('file')}<span style="flex:1;font-weight:500" class="sm">${t.title}</span>${ic('dl')}</a>`).join('')}</aside></div>`);
+}
+function labOf(id){const s=SESSIONS.find(x=>x.id===id);if(s)return {id:s.id,title:s.title,href:'#/session/'+s.id,when:`${s.d} ${s.day} Dec · ${s.time} · Lisbon time`};const p=PAST.find(x=>x.id===id);if(p)return {id:p.id,title:p.title,href:'#/watch/'+p.id,when:'Past session · replay in Sessions'};return null}
+function usedIn(t){const l=labOf(t.lab);return l?`<p class="sm muted" style="position:relative;z-index:2">Used in <a href="${l.href}" style="font-weight:600;color:var(--primary-text)" class="ulink">${l.title}</a></p>`:''}
+function toolkit(){
+  const f=S.tab.toolkit||'All';const cats=['All',...new Set(TOOLKIT.map(t=>t.topic))];
+  const list=TOOLKIT.filter(t=>f==='All'||t.topic===f);
+  return shell('toolkit',['Toolkit','Templates, playbooks and worksheets for your coaching practice.',`<select class="input" style="width:auto;min-height:40px"><option>Newest first</option><option>Oldest first</option></select>`],
+  `<div class="filters">${cats.map(c=>`<button class="${f===c?'on':''}" data-tab="toolkit:${c}">${c}</button>`).join('')}</div>
+  <div class="tkgrid">${list.map((t,i)=>`<article class="tk">${cover(t.kind,t.topic,{seed:i+1})}<div class="row between" style="margin-top:4px"><span class="chip">${t.kind[0].toUpperCase()+t.kind.slice(1)}</span><span class="xs muted">${t.fmt}</span></div><h3><a href="#/resource/${t.id}">${t.title}</a></h3><p class="sm muted clamp2">${t.sum}</p>${usedIn(t)}</article>`).join('')}</div>`);
+}
+function resource(id){
+  const t=TOOLKIT.find(x=>x.id===id)||TOOLKIT[0];
+  return shell('toolkit',null,`<a href="#/toolkit" class="row sm muted" style="gap:6px;margin-bottom:20px">${ic('back')}Toolkit</a>
+  <div class="cols"><div class="grid" style="gap:20px;align-content:start">${cover(t.kind,t.topic,{seed:3})}<div><span class="chip p">${t.kind}</span><h1 style="font-size:34px;letter-spacing:-.035em;margin:10px 0">${t.title}</h1><p class="lede muted">${t.sum} Make a copy, adapt the details to your club and keep the structure.</p></div>${(()=>{const l=labOf(t.lab);return l?`<section><h2 style="font-size:24px">Used in sessions</h2><div style="display:grid;gap:4px;padding:16px 0;border-bottom:1px solid var(--line)"><a href="${l.href}" class="ulink" style="font-weight:600;color:var(--primary-text);width:fit-content">${l.title}</a><p class="sm muted tab">${l.when}</p></div></section>`:""})()}
+  <section class="card pad"><h2 style="font-size:20px;margin-bottom:10px">How to use it</h2><ol style="margin:0;padding-left:20px;display:grid;gap:8px" class="muted"><li>Open or download the file.</li><li>Replace the example details with yours.</li><li>Use it for two weeks, then adjust.</li></ol></section></div>
+  <aside class="card pad" style="align-self:start"><dl class="dl sm"><div style="grid-template-columns:80px 1fr"><dt>Topic</dt><dd>${t.topic}</dd></div><div style="grid-template-columns:80px 1fr"><dt>Format</dt><dd>${t.fmt}</dd></div></dl>
+  <button class="btn btn-primary btn-block" style="margin-top:16px" data-toast="${t.fmt==='Copy link'?'Copy link opened':'Download started'}">${ic(t.fmt==='Copy link'?'copy':'dl')}${t.fmt==='Copy link'?'Make a copy':'Download'}</button></aside></div>`);
+}
+const COMM_TABS=[['','Topics'],['categories','Categories'],['members','Members'],['activity','My activity']];
+function commHead(cur,title,sub,action){
+  return `<div class="ph" style="margin-bottom:16px"><div><h1>${title}</h1><p class="muted">${sub}</p></div>${action||`<a href="#/community/request" class="btn btn-primary btn-sm">${ic('plus')}Request a topic</a>`}</div>
+  <div class="tabs">${COMM_TABS.map(([k,l])=>`<button class="${cur===k?'on':''}" onclick="location.hash='#/community${k?'/'+k:''}'">${l}</button>`).join('')}</div>`;
+}
+function commAside(){
+  return `<aside class="grid" style="gap:20px;align-content:start"><div class="card pad"><h2 style="font-size:18px;margin-bottom:8px">Categories</h2>${CATS.map(c=>`<a href="#/community/cat/${c.slug}" class="row between" style="padding:9px 0;border-bottom:1px solid var(--line)"><span class="sm row" style="gap:10px"><span class="cat-ico" style="width:28px;height:28px;border-radius:8px;background:${c.c};color:${c.t}">${ic(c.icon,'')}</span>${c.name}</span><span class="xs muted tab">${TOPICS.filter(t=>t.cat===c.slug).length}</span></a>`).join('')}</div>
+  <div class="card pad"><h2 style="font-size:18px;margin-bottom:8px">Community guide</h2><p class="sm muted">How to ask a good question, request a topic and give useful feedback.</p><a href="#/community/guide" class="sm link" style="display:inline-block;margin-top:10px">Read the guide</a></div>
+  <div class="card pad"><h2 style="font-size:18px;margin-bottom:12px">Active this week</h2>${MEMBERS.slice(0,4).map(m=>`<a href="#/member/${m.id}" class="row" style="padding:6px 0"><span class="avatar" style="width:32px;height:32px;font-size:12px">${initials(m.name)}</span><span class="sm" style="flex:1">${m.name}</span><span class="xs muted">${m.country}</span></a>`).join('')}</div></aside>`;
+}
+function community(b,c){
+  if(b==='cat') return communityCat(c);
+  if(b==='request') return communityRequest();
+  if(b==='guide') return communityGuide();
+  if(b==='members') return communityMembers();
+  if(b==='activity') return communityActivity();
+  if(b==='categories') return shell('community',null,`${commHead('categories','Community','Coaches swapping what works. Ask us to open a topic on anything.')}
+    <div class="mgrid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))">${CATS.map(c=>`<a href="#/community/cat/${c.slug}" class="card tile cat-tile"><span class="cat-ico" style="background:${c.c};color:${c.t}">${ic(c.icon)}</span><span><h3 style="margin:0">${c.name}</h3><p class="sm muted" style="margin-top:4px">${c.d}</p><p class="xs muted" style="margin-top:10px">${TOPICS.filter(t=>t.cat===c.slug).length} topics</p></span></a>`).join('')}</div>`);
+  const sort=S.tab.csort||'Latest';
+  let list=[...TOPICS]; if(sort==='Popular') list.sort((a,b)=>b.views-a.views); if(sort==='Unanswered') list=list.filter(t=>!t.replies);
+  return shell('community',null,`${commHead('','Community','Coaches swapping what works. Ask us to open a topic on anything.')}
+  <div class="cols"><section><div class="filters">${['Latest','Popular','Unanswered'].map(f=>`<button class="${sort===f?'on':''}" data-tab="csort:${f}">${f}</button>`).join('')}</div><div class="card pad" style="padding-block:6px">${list.map(topicRow).join('')||'<p class="muted" style="padding:20px 0">Every topic has a reply. Nice work, everyone.</p>'}</div></section>${commAside()}</div>`);
+}
+function topicPage(id){
+  const t=TOPICS.find(x=>x.id===id)||TOPICS[0], m=mem(t.by), c=catOf(t.cat);
+  const saved=(S.saved||[]).includes(t.id);
+  const reps=t.replies?REPLIES.slice(0,Math.min(4,t.replies)):[];
+  return shell('community',null,`<nav class="row sm muted" style="gap:6px;margin-bottom:20px;flex-wrap:wrap"><a href="#/community">Community</a>${ic('chev')}<a href="#/community/cat/${c.slug}">${c.name}</a></nav>
+  <div class="cols"><div class="grid" style="gap:20px;align-content:start">
+   <article class="card pad"><div class="row wrapf" style="gap:8px;margin-bottom:12px"><span class="chip">${c.name}</span><span class="xs muted">${t.when} · ${t.views} views</span></div>
+    <h1 style="font-size:clamp(26px,1vw + 20px,34px);line-height:1.15;letter-spacing:-.03em">${t.t}</h1>
+    <div class="post" style="border:0;padding-bottom:0"><a href="#/member/${m.id}" class="avatar">${initials(m.name)}</a><div><p><a href="#/member/${m.id}" style="font-weight:600">${m.name}</a> <span class="xs muted">· ${m.club}</span></p><p style="margin-top:6px">${t.b}</p>
+    <div class="acts"><button data-like>${ic('heart')}<span>Helpful · 4</span></button><button data-save="${t.id}" class="${saved?'on':''}">${ic('bookmark')}${saved?'Saved':'Save'}</button><button data-toast="Thanks — we’ll take a look">${ic('flag')}Report</button></div></div></div></article>
+   ${t.staff?`<div class="staff"><div class="row" style="gap:10px;margin-bottom:8px">${MARK}<p style="font-weight:700">Rallyhouse coaching team</p><span class="chip p" style="background:#fff">Pinned answer</span></div><p>${t.staff}</p><a href="#/watch/p1" class="sm link" style="display:inline-block;margin-top:10px">Watch the replay</a></div>`:''}
+   <section class="card pad"><h2 style="font-size:20px">${t.replies?t.replies+' replies':'No replies yet'}</h2>
+    <div class="thread">${reps.map(r=>{const u=mem(r.by);return `<div class="post"><a href="#/member/${u.id}" class="avatar">${initials(u.name)}</a><div><p><a href="#/member/${u.id}" style="font-weight:600">${u.name}</a> <span class="xs muted">· ${u.country} · ${r.when}</span></p><p style="margin-top:6px">${r.b}</p><div class="acts"><button data-like>${ic('heart')}<span>Helpful · ${r.likes}</span></button><button data-toast="Reply box focused" onclick="document.getElementById('replyBox').focus()">${ic('msg')}Reply</button></div></div></div>`}).join('')||'<p class="muted" style="padding:16px 0">Be the first to share what’s worked for you.</p>'}
+    ${t.replies>4?`<button class="btn btn-ghost btn-sm" style="margin-top:12px" data-toast="Loaded older replies">Show ${t.replies-4} more replies</button>`:''}</div></section>
+   <form class="card pad grid" style="gap:12px" data-reply><h2 style="font-size:18px">Add a reply</h2><div class="row" style="align-items:flex-start;gap:14px"><span class="avatar">${initials(S.user.name)}</span><textarea id="replyBox" class="input" required placeholder="Share what’s worked for you. Specific beats general."></textarea></div><div class="row between wrapf"><span class="xs muted">Be kind, be specific. <a class="link" href="#/community/guide">Community guide</a></span><button class="btn btn-primary btn-sm">Post reply</button></div></form>
+  </div>
+  <aside class="grid" style="gap:20px;align-content:start"><div class="card pad"><h2 style="font-size:18px;margin-bottom:12px">Started by</h2><a href="#/member/${m.id}" class="row"><span class="avatar">${initials(m.name)}</span><span><b style="display:block">${m.name}</b><span class="xs muted">${m.cert} · ${m.country}</span></span></a></div>
+   <div class="card pad"><h2 style="font-size:18px;margin-bottom:6px">Related topics</h2>${TOPICS.filter(x=>x.id!==t.id&&x.cat===t.cat).concat(TOPICS.filter(x=>x.id!==t.id&&x.cat!==t.cat)).slice(0,3).map(x=>`<a href="#/topic/${x.id}" style="display:block;padding:10px 0;border-bottom:1px solid var(--line)"><p class="sm" style="font-weight:600">${x.t}</p><p class="xs muted">${x.replies} replies</p></a>`).join('')}</div>
+   <div class="card pad"><h2 style="font-size:18px;margin-bottom:6px">Related session</h2><a href="#/session/s1" class="sm link">Running a 90-minute beginner clinic</a></div></aside></div>`);
+}
+function communityCat(slug){
+  const c=catOf(slug), list=TOPICS.filter(t=>t.cat===c.slug);
+  return shell('community',null,`<nav class="row sm muted" style="gap:6px;margin-bottom:20px"><a href="#/community">Community</a>${ic('chev')}<span>${c.name}</span></nav>
+  <div class="card pad row wrapf" style="gap:18px;margin-bottom:24px;background:${c.c};border:0"><span class="cat-ico" style="width:56px;height:56px;background:#fff;color:${c.t}">${ic(c.icon)}</span><div style="flex:1"><h1 style="font-size:32px;letter-spacing:-.03em">${c.name}</h1><p class="muted">${c.d}</p></div><button class="btn btn-ghost btn-sm" style="background:#fff" data-toast="You’ll get an email when new topics open here">${ic('bell')}Follow</button></div>
+  <div class="cols"><section class="card pad" style="padding-block:6px">${list.map(topicRow).join('')||'<p class="muted" style="padding:20px 0">No topics here yet.</p>'}</section>${commAside()}</div>`);
+}
+function communityRequest(){
+  return shell('community',null,`<nav class="row sm muted" style="gap:6px;margin-bottom:20px"><a href="#/community">Community</a>${ic('chev')}<span>Request a topic</span></nav>
+  <div class="cols"><form class="card pad grid" style="gap:18px;align-content:start" data-next="#/community/activity" data-msg="Request sent — we’ll open it within a day">
+   <div><h1 style="font-size:32px;letter-spacing:-.03em">Request a topic</h1><p class="muted" style="margin-top:6px">Ask a question for other coaches. The Rallyhouse team checks each request and opens it as a topic, usually within a day.</p></div>
+   <div class="field"><label for="rq">Your question</label><input id="rq" class="input" required placeholder="e.g. How do you run a clinic for mixed levels?"><span class="hint">One clear question works best.</span></div>
+   <div class="field"><label for="rc">Category</label><select id="rc" class="input">${CATS.map(c=>`<option>${c.name}</option>`).join('')}</select></div>
+   <div class="field"><label for="rd">Details</label><textarea id="rd" class="input" placeholder="Your players, your setup, what you’ve tried. More context gets better answers."></textarea></div>
+   <label class="check"><input type="checkbox" checked> Email me when someone replies</label>
+   <div class="row"><button class="btn btn-primary">Send request</button><a href="#/community" class="btn btn-ghost">Cancel</a></div></form>
+  <aside class="grid" style="gap:20px;align-content:start"><div class="card pad"><h2 style="font-size:18px;margin-bottom:10px">What happens next</h2><ol style="margin:0;padding-left:18px;display:grid;gap:8px" class="sm muted"><li>We check your request is clear and not already open.</li><li>We open it as a topic, credited to you.</li><li>You get an email when coaches reply.</li></ol></div>
+  <div class="card pad"><h2 style="font-size:18px;margin-bottom:6px">Similar topics</h2>${TOPICS.slice(0,3).map(x=>`<a href="#/topic/${x.id}" class="sm" style="display:block;padding:8px 0;border-bottom:1px solid var(--line)">${x.t}</a>`).join('')}</div></aside></div>`);
+}
+function communityGuide(){
+  const sec=[['Ask a good question','Say who you coach, what you’ve tried and what happened. “My 3.0 group can’t…” gets better answers than “Any tips?”'],['Request a topic','Use Request a topic for anything new. We open it within a day and credit it to you.'],['Reply usefully','Share what you did and how it went. Specific beats general — numbers, drills, wording.'],['Be kind','Every coach here is working on something. Disagree with ideas, never with people.'],['Keep it on court','No selling or recruiting players. Promote your clinics on your profile, not in topics.'],['Report problems','Use Report on any post. We read every report and reply within a working day.']];
+  return shell('community',null,`<nav class="row sm muted" style="gap:6px;margin-bottom:20px"><a href="#/community">Community</a>${ic('chev')}<span>Community guide</span></nav>
+  <div style="max-width:780px"><h1 style="font-size:clamp(30px,1vw + 24px,40px);letter-spacing:-.035em">Community guide</h1><p class="lede muted" style="margin:10px 0 28px">How to get the most from the Rallyhouse community — and help other coaches do the same.</p>
+  <div class="mgrid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))">${sec.map(([h,b],i)=>`<div class="card pad"><span class="metric" style="color:var(--primary);font-size:24px">0${i+1}</span><h3 style="font-size:18px;margin:6px 0">${h}</h3><p class="sm muted">${b}</p></div>`).join('')}</div>
+  <div class="row wrapf" style="margin-top:28px"><a href="#/community/request" class="btn btn-primary">Request a topic</a><a href="#/community" class="btn btn-ghost">Back to topics</a></div></div>`);
+}
+function communityMembers(){
+  const f=S.tab.mcountry||'All';
+  const list=MEMBERS.filter(m=>f==='All'||m.country===f);
+  return shell('community',null,`${commHead('members','Community','Coaches swapping what works. Ask us to open a topic on anything.')}
+  <div class="row wrapf" style="margin-bottom:20px;gap:12px"><label class="search" style="display:flex;max-width:360px">${ic('search')}<input placeholder="Search coaches by name or club"></label><div class="filters" style="margin:0">${['All','Spain','United States','Australia','Pakistan'].map(c=>`<button class="${f===c?'on':''}" data-tab="mcountry:${c}">${c}</button>`).join('')}</div></div>
+  <div class="mgrid">${list.map(m=>`<a href="#/member/${m.id}" class="card pad tile" style="text-align:center"><span class="avatar" style="width:64px;height:64px;font-size:22px;margin:0 auto">${initials(m.name)}</span><h3 style="margin-top:12px">${m.name}</h3><p class="sm muted">${m.club}</p><p class="xs muted">${ic('pin')} ${m.country}</p><div class="row" style="justify-content:center;gap:6px;margin-top:12px;flex-wrap:wrap"><span class="chip pine">${m.cert}</span><span class="chip">${m.spec}</span></div></a>`).join('')||'<p class="muted">No coaches match.</p>'}</div>`);
+}
+function memberPage(id){
+  const m=mem(id), theirs=TOPICS.filter(t=>t.by===m.id);
+  return shell('community',null,`<nav class="row sm muted" style="gap:6px;margin-bottom:20px"><a href="#/community/members">Members</a>${ic('chev')}<span>${m.name}</span></nav>
+  <div class="cols"><div class="grid" style="gap:24px;align-content:start">
+   <section class="card pad"><div class="row wrapf" style="gap:20px"><span class="avatar lg">${initials(m.name)}</span><div style="flex:1"><h1 style="font-size:28px">${m.name}</h1><p class="muted">${ic('pin')} ${m.club} · ${m.country}</p><div class="row wrapf" style="gap:8px;margin-top:10px"><span class="chip pine">${m.cert}</span><span class="chip sun">Coaching since ${m.since}</span><span class="chip">${m.spec}</span></div></div><button class="btn btn-ghost btn-sm" data-toast="Following ${m.name}">${ic('plus')}Follow</button></div><p style="margin-top:20px">${m.bio}</p></section>
+   <section class="card pad" style="padding-block:6px"><h2 style="font-size:20px;padding-top:18px">Topics started</h2>${theirs.map(topicRow).join('')||'<p class="muted" style="padding:16px 0">No topics yet.</p>'}</section></div>
+  <aside class="card pad" style="align-self:start"><h2 style="font-size:18px;margin-bottom:8px">Activity</h2><dl class="dl sm"><div style="grid-template-columns:110px 1fr"><dt>Topics</dt><dd>${theirs.length}</dd></div><div style="grid-template-columns:110px 1fr"><dt>Replies</dt><dd>${REPLIES.filter(r=>r.by===m.id).length*6+3}</dd></div><div style="grid-template-columns:110px 1fr"><dt>Helpful marks</dt><dd>${REPLIES.filter(r=>r.by===m.id).reduce((a,r)=>a+r.likes,0)*3+4}</dd></div><div style="grid-template-columns:110px 1fr"><dt>Member since</dt><dd>2026</dd></div></dl></aside></div>`);
+}
+function communityActivity(){
+  const tab=S.tab.cact||'requests';
+  const saved=TOPICS.filter(t=>(S.saved||[]).includes(t.id));
+  const body={
+    requests:`${[['How do you run a clinic for mixed levels?','Opened','ok','#/topic/goals'],['Best paddles to keep as loaners?','In review','sun',null]].map(([q,st,tone,h])=>`<div class="set-row"><div><p style="font-weight:600">${q}</p><p class="xs muted">Requested ${st==='Opened'?'5 days ago':'today'}</p></div><div class="row"><span class="chip ${tone}">${st}</span>${h?`<a href="${h}" class="btn btn-ghost btn-sm">View topic</a>`:''}</div></div>`).join('')}`,
+    replies:`${TOPICS.slice(0,2).map(t=>`<a href="#/topic/${t.id}" class="set-row"><div><p class="xs muted">You replied to</p><p style="font-weight:600">${t.t}</p><p class="sm muted" style="margin-top:4px">“Short court games for the first ten minutes — works for my group too.”</p></div>${ic('chev')}</a>`).join('')}`,
+    saved:saved.length?saved.map(topicRow).join(''):`<div class="empty" style="margin:16px 0"><p class="muted">Topics you save appear here.</p><a href="#/community" class="btn btn-ghost btn-sm" style="margin-top:12px">Browse topics</a></div>`,
+  }[tab];
+  return shell('community',null,`${commHead('activity','Community','Coaches swapping what works. Ask us to open a topic on anything.')}
+  <div class="filters">${[['requests','My requests'],['replies','My replies'],['saved','Saved']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="cact:${k}">${l}</button>`).join('')}</div>
+  <section class="card pad" style="padding-block:6px;max-width:860px">${body}</section>`);
+}
+function lowest(){return AREAS.map((a,i)=>({area:a,v:CONF[i]})).sort((a,b)=>a.v-b.v).slice(0,3)}
+function development(){
+  const parts=[['check-in','Coaching check-in','Four quick questions about you and your players.',S.checkin],['confidence','Confidence ratings','Your own confidence in five areas, side by side.',S.assessDone.confidence],['situations','Coaching situations','Real situations, with how we’d handle each and why.',S.assessDone.situations],['reflection','How you think','Five questions in your own words.',S.assessDone.reflection]];
+  const done=parts.filter(p=>p[3]).length;
+  return shell('development',['Your development plan','Your coaching check-in and the plan it builds. Private to you and the Rallyhouse team.'],
+  `<div class="cols"><div class="grid" style="gap:24px;align-content:start">
+  <section class="card pad"><div class="row between"><h2 style="font-size:20px">Your plan at a glance</h2><span class="sm muted tab">${done} of 4 parts</span></div><div class="progress" style="margin:14px 0 4px"><i style="width:${done/4*100}%"></i></div></section>
+  <section class="card pad"><h2 style="font-size:20px;margin-bottom:4px">The four parts</h2><p class="sm muted" style="margin-bottom:12px">Take them in any order.</p>
+   ${parts.map(([k,t,d,ok],i)=>`<a href="#/${k==='check-in'?'check-in':'assess/'+k}" class="row" style="padding:14px 0;border-bottom:1px solid var(--line);gap:14px"><span class="tick ${ok?'done':''}">${ok?ic('check'):i+1}</span><span style="flex:1"><b style="display:block">${t}</b><span class="sm muted">${d}</span></span><span class="chip ${ok?'ok':''}">${ok?'Done':'Start'}</span></a>`).join('')}</section>
+  <section class="card pad"><h2 style="font-size:20px;margin-bottom:4px">Your areas map</h2><p class="sm muted" style="margin-bottom:20px">Your own confidence, averaged for each area, out of 5. Your reflection, not a comparison with other coaches.</p>
+   ${S.assessDone.confidence?`<div class="bars">${AREAS.map((a,i)=>`<div class="bar-row"><span>${a}</span><div class="bar ${CONF[i]<=2?'low':''}"><i style="width:${CONF[i]/5*100}%"></i></div><b class="tab">${CONF[i]}.0</b></div>`).join('')}</div>`:`<div class="empty" style="padding:28px"><p class="muted" style="margin-bottom:12px">Rate your confidence to see your map.</p><a href="#/assess/confidence" class="btn btn-primary btn-sm">Rate your confidence</a></div>`}</section>
+  </div>
+  <aside class="grid" style="gap:20px;align-content:start"><section class="card pad"><h2 style="font-size:20px;margin-bottom:4px">Focus first on</h2><p class="sm muted" style="margin-bottom:14px">The three areas you rated lowest.</p>
+   ${S.assessDone.confidence?lowest().map((a,i)=>`<div class="focus-card" style="margin-bottom:10px"><p class="xs muted">Focus ${i+1}</p><p style="font-weight:600">${a.area}</p><p class="sm muted" style="margin-top:4px">“${CONF_Q.find(q=>q.area===a.area).s}”</p><a href="#/sessions" class="sm link" style="display:inline-block;margin-top:8px">Sessions for this</a></div>`).join(''):`<p class="sm muted">No focus areas yet.</p>`}</section>
+   <section class="card pad"><h2 style="font-size:18px;margin-bottom:8px">What your plan gives you</h2><ul class="dots sm">${['Where to put your effort first','Sessions and resources matched to you','A record to look back on next year'].map(x=>`<li>${ic('check')}${x}</li>`).join('')}</ul></section></aside></div>`);
+}
+function membership(){
+  return shell('membership',['Membership','Your membership and billing.'],
+  `<div class="cols"><div class="grid" style="gap:24px;align-content:start">
+  <section class="card pad"><div class="row between wrapf"><div class="row"><span class="logo-mark" style="width:48px;height:48px;border-radius:12px">${BALL.replace('<svg','<svg width="28" style="color:#fff"')}</span><div><h2 style="font-size:22px">Founding membership</h2><p class="sm muted">Annual · ${money(OFFER.price)} first year</p></div></div><span class="chip ok">${ic('check')}Active</span></div>
+   <dl class="dl" style="margin-top:20px"><div><dt>Member since</dt><dd>26 November 2026</dd></div><div><dt>Current term</dt><dd>26 Nov 2026 – 25 Nov 2027</dd></div><div><dt>Renews</dt><dd>25 Nov 2027 at ${money(OFFER.was)} USD</dd></div><div><dt>Payment method</dt><dd>Visa ending 4242</dd></div></dl></section>
+  <section class="card pad"><h2 style="font-size:20px;margin-bottom:6px">Billing</h2><p class="muted" style="margin-bottom:16px">Update your payment method, view invoices and receipts, or change your renewal in Stripe’s secure billing portal.</p><button class="btn btn-primary" data-toast="Opening Stripe…">${ic('ext')}Manage in Stripe</button></section>
+  <section class="card pad"><h2 style="font-size:20px;margin-bottom:12px">Receipts</h2>${[['26 Nov 2026','Founding membership — first year',money(OFFER.price)]].map(([d,t,a])=>`<div class="row between" style="padding:12px 0"><div><p style="font-weight:500">${t}</p><p class="xs muted">${d}</p></div><div class="row"><span class="tab">${a}</span><button class="icon-btn" aria-label="Download receipt" data-toast="Receipt downloaded">${ic('dl')}</button></div></div>`).join('')}</section></div>
+  <aside class="grid" style="gap:20px;align-content:start"><div class="card pad"><span class="chip p">${ic('star')}Founding member</span><p class="sm muted" style="margin-top:12px">You joined in the founding round — the badge stays on your profile for good.</p></div>
+  <div class="card pad"><h2 style="font-size:18px;margin-bottom:6px">Pause or cancel</h2><p class="sm muted">What happens to your access, before anything changes.</p><a href="#/support" class="sm link" style="display:inline-block;margin-top:10px">Read how it works</a></div></aside></div>`);
+}
+function profile(){
+  return shell('profile',['Profile','Your coach profile, as Rallyhouse and other members see it.',`<a href="#/profile/edit" class="btn btn-ghost btn-sm">Edit profile</a>`],
+  `<div class="cols"><div class="grid" style="gap:24px;align-content:start">
+  <section class="card pad"><div class="row wrapf" style="gap:20px"><span class="avatar lg">${initials(S.user.name)}</span><div style="flex:1"><h2 style="font-size:28px">${S.user.name}</h2><p class="muted">${ic('pin')} ${S.user.club} · ${S.user.country}</p><div class="row wrapf" style="gap:8px;margin-top:10px"><span class="chip p">${ic('star')}Founding member</span><span class="chip pine">${S.user.cert}</span><span class="chip sun">Coaching since ${S.user.since}</span></div></div></div>
+   <p style="margin-top:20px">I run beginner clinics and a Thursday league in Lisbon. Most of my players are new to the sport and I love the moment it clicks for them.</p></section>
+  <section class="card pad"><h2 style="font-size:20px;margin-bottom:8px">Your coach identity</h2><dl class="dl"><div><dt>Certification</dt><dd>${S.user.cert}</dd></div><div><dt>Coaching since</dt><dd>${S.user.since}</dd></div><div><dt>Specialization</dt><dd>${S.user.spec}</dd></div><div><dt>Players</dt><dd>${S.user.players}</dd></div></dl></section>
+  <section class="card pad"><h2 style="font-size:20px;margin-bottom:14px">Stickers</h2><div class="row wrapf" style="gap:12px">${[['First session','cal'],['Founding','star'],['Check-in done','check'],['Toolkit explorer','book']].map(([l,i],k)=>`<div style="text-align:center;width:92px"><div style="width:64px;height:64px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:${['var(--primary-soft)','var(--sun-soft)','var(--pine-soft)','var(--surface-2)'][k]};color:${['var(--primary-text)','#8A5A00','var(--pine)','var(--muted)'][k]}">${ic(i)}</div><p class="xs">${l}</p></div>`).join('')}</div></section></div>
+  <aside class="grid" style="gap:16px;align-content:start"><h2 style="font-size:18px">Your coach card</h2>${coachCard()}<a href="#/profile/card" class="btn btn-ghost btn-sm" style="justify-self:start">Open and share</a></aside></div>`);
+}
+function coachCard(){return `<div class="coach-card"><div class="ball" style="color:#fff">${BALL}</div><div class="row between" style="position:relative"><span style="font-family:var(--f-head);font-weight:800">Rallyhouse</span><span class="chip" style="background:rgba(255,255,255,.2);color:#fff">Founding member</span></div><div style="position:relative"><p style="font-family:var(--f-head);font-size:28px;font-weight:700;letter-spacing:-.02em">${S.user.name}</p><p class="sm" style="opacity:.85">${S.user.cert} · ${S.user.club}</p><p class="xs" style="opacity:.7;margin-top:6px">Member #0062 · since Nov 2026</p></div></div>`}
+function profileCard(){return shell('profile',null,`<a href="#/profile" class="row sm muted" style="gap:6px;margin-bottom:20px">${ic('back')}Profile</a><div class="grid" style="justify-items:center;gap:20px;padding:20px 0"><div style="width:100%;max-width:420px">${coachCard()}</div><div class="row wrapf" style="justify-content:center"><button class="btn btn-primary" data-toast="Image saved">${ic('dl')}Download image</button><button class="btn btn-ghost" data-toast="Link copied">${ic('copy')}Copy link</button></div></div>`)}
+function profileEdit(){
+  return shell('profile',['Edit profile','Add your name and a few details so we can point you to the right sessions.'],
+  `<form class="card pad grid" style="gap:18px;max-width:720px" data-next="#/profile" data-msg="Profile saved">
+  <div class="row" style="gap:16px"><span class="avatar lg">${initials(S.user.name)}</span><button type="button" class="btn btn-ghost btn-sm" data-toast="Photo picker opened">Change photo</button></div>
+  <div class="two" style="gap:14px"><div class="field"><label>Full name</label><input class="input" value="${S.user.name}"></div><div class="field"><label>Coaching since</label><input class="input" value="${S.user.since}"></div></div>
+  <div class="two" style="gap:14px"><div class="field"><label>Country</label><input class="input" value="${S.user.country}"></div><div class="field"><label>Home club</label><input class="input" value="${S.user.club}"></div></div>
+  <div class="field"><label>Certification</label><select class="input"><option>Not certified yet</option><option>Level 1</option><option selected>Level 2</option><option>Level 3</option></select></div>
+  <div class="field"><label>About you</label><textarea class="input">I run beginner clinics and a Thursday league in Lisbon.</textarea><span class="hint">Two or three sentences other coaches will see.</span></div>
+  <div class="row"><button class="btn btn-primary">Save profile</button><a href="#/profile" class="btn btn-ghost">Cancel</a></div></form>`);
+}
+function settings(){
+  const tab=S.tab.settings||'account';
+  const T={
+   account:`<div class="set-row"><div><p style="font-weight:600">Email</p><p class="sm muted">${S.user.email} · where receipts and sign-in codes go</p></div><button class="btn btn-ghost btn-sm" data-toast="Code sent to your email">Change</button></div>
+     <div class="set-row"><div><p style="font-weight:600">Preferred time zone</p><p class="sm muted">Session times and reminders follow it</p></div><select class="input" style="width:auto"><option>Europe/Lisbon</option><option>America/New_York</option><option>Asia/Karachi</option></select></div>
+     <div class="set-row"><div><p style="font-weight:600">Profile visibility</p><p class="sm muted">How Rallyhouse and other coaches see you</p></div><a href="#/profile" class="btn btn-ghost btn-sm">Edit profile</a></div>`,
+   security:`<div class="set-row"><div><p style="font-weight:600">Password</p><p class="sm muted">Members sign in with their email and a password.</p></div><button class="btn btn-ghost btn-sm" data-toast="Reset code sent">Change password</button></div>
+     <div class="set-row"><div><p style="font-weight:600">Where you’re signed in</p><p class="sm muted">MacBook · Safari · Lisbon <span class="chip ok" style="margin-left:6px">Active now</span></p></div><button class="btn btn-ghost btn-sm" data-toast="Signed out of other devices">Sign out elsewhere</button></div>`,
+   notifications:[['remind','Session and membership reminders','Before sessions you registered for, and before your membership renews.'],['news','What’s new from Rallyhouse','New sessions, replays and Toolkit updates, at most once a week.'],['replies','Replies on your topics','When someone replies to a topic opened from your request.']].map(([k,t,d])=>`<div class="set-row"><div><p style="font-weight:600">${t}</p><p class="sm muted">${d}</p></div><label class="toggle"><input type="checkbox" data-notif="${k}" ${S.notif[k]?'checked':''}><span></span><b class="sr">${t}</b></label></div>`).join(''),
+   data:`<div class="set-row"><div><p style="font-weight:600">Download your data</p><p class="sm muted">Your profile, answers and history, as a file you can keep.</p></div><button class="btn btn-ghost btn-sm" data-toast="We’ll email your file shortly">${ic('dl')}Request file</button></div>
+     <div class="set-row"><div><p style="font-weight:600;color:var(--err)">Delete your account</p><p class="sm muted">Ends your access and removes your profile, answers and history. Paid membership terms still apply.</p></div><button class="btn btn-sm" style="border-color:var(--err);color:var(--err)" data-toast="Prototype: deletion is disabled">Delete…</button></div>`,
+  };
+  return shell('settings',['Settings','Your account, how you sign in, what we email you, and your data.'],
+  `<div class="tabs">${[['account','Account'],['security','Sign-in & security'],['notifications','Notifications'],['data','Your data']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="settings:${k}">${l}</button>`).join('')}</div><section class="card pad" style="padding-block:6px;max-width:820px">${T[tab]}</section>`);
+}
+function support(){
+  const groups=[['Using Rallyhouse',[['Sessions and replays','Register for a live session, add it to your calendar, watch the replay','cal'],['Using the Toolkit','Find templates, guides and examples by topic','book'],['Community guide','How to ask a question, request a topic and give useful feedback','users'],['Your development plan','The coaching check-in and your focus areas','target']]],
+   ['Your account',[['Your membership','Term, renewal, payment method and receipts','card'],['Pause or cancel membership','What happens to your access, before anything changes','clock'],['Sign-in and password','How you sign in, changing your password, and your devices','lock'],['Emails and reminders','Choose what we email you about','mail'],['Your profile','Your bio and coaching details','user'],['Your data','Download it, or ask for your account to be deleted','shield']]]];
+  return shell('support',['Support','Answers to common questions, in the places you’ll use them.'],
+  `${groups.map(([g,items])=>`<h2 style="font-size:20px;margin:8px 0 14px">${g}</h2><div class="cards3" style="margin-bottom:32px">${items.map(([t,d,i])=>`<a href="#/support" class="card pad tile" data-toast="Help article opened"><span style="width:40px;height:40px;border-radius:10px;background:var(--primary-soft);color:var(--primary-text);display:grid;place-items:center">${ic(i)}</span><h3>${t}</h3><p class="sm muted" style="margin-top:4px">${d}</p></a>`).join('')}</div>`).join('')}
+  <section class="card pad row wrapf between" style="background:var(--surface-2)"><div><h2 style="font-size:22px">Need a hand?</h2><p class="muted">We reply within one working day.</p></div><button class="btn btn-primary" data-toast="Email draft opened">${ic('mail')}Contact Rallyhouse</button></section>`);
+}
+
+/* ---------------- FOCUS MODE ---------------- */
+function focusShell(label,body){
+  return `<div class="fade" style="min-height:100dvh"><header class="focus-top">${LOGO}<span class="sm muted">${label}</span><a href="#/development" class="btn btn-ghost btn-sm">Save and exit</a></header><div class="focus-body">${body}</div></div>`;
+}
+let CI={step:0,a:{}};
+const CI_Q=[
+  {q:'How long have you been coaching pickleball?',o:['Less than a year','1–2 years','3–5 years','More than 5 years']},
+  {q:'How many hours do you coach each week?',o:['Under 5','5–10','10–20','20+']},
+  {q:'What level of players do you mainly coach?',o:['New to the sport','Beginners (2.0–3.0)','Intermediate (3.0–4.0)','Advanced (4.0+)']},
+  {q:'What do you want from Rallyhouse?',o:['Run better sessions','Grow my player base','Price and package my coaching','Develop my own game as a coach'],multi:true},
+];
+function checkin(){
+  const i=CI.step;
+  if(i>=CI_Q.length){S.checkin=true;save();return focusShell('Get set up · Step 2 of 6 · done',`<span class="chip ok">${ic('check')}Saved</span><h1 style="margin:14px 0 10px">Thanks — that’s your check-in done.</h1><p class="lede muted">We’ll use your answers to point you to the right sessions and resources. Next, rate your confidence in five areas.</p><div class="row wrapf" style="margin-top:28px"><a href="#/assess/confidence" class="btn btn-primary btn-lg">Rate your confidence${ic('arrow')}</a><a href="#/home" class="btn btn-ghost btn-lg">Back to Home</a></div>`)}
+  const Q=CI_Q[i], sel=CI.a[i]||[];
+  return focusShell(`Get set up · Step 2 of 6`,`<div class="progress" style="margin-bottom:28px"><i style="width:${i/CI_Q.length*100}%"></i></div><p class="sm muted">Question ${i+1} of ${CI_Q.length}${Q.multi?' · choose all that apply':''}</p><h1 style="margin:8px 0 24px">${Q.q}</h1>
+  <div class="opts">${Q.o.map((o,k)=>`<button class="opt ${sel.includes(k)?'on':''}" data-ci="${k}"><span class="k">${String.fromCharCode(65+k)}</span>${o}</button>`).join('')}</div>
+  <div class="row between" style="margin-top:28px"><button class="btn btn-ghost" data-ci-back ${i===0?'disabled':''}>${ic('back')}Back</button><button class="btn btn-primary" data-ci-next ${sel.length?'':'disabled'}>Continue${ic('arrow')}</button></div><p class="xs muted" style="margin-top:16px">Saved as you answer.</p>`);
+}
+let AS={i:0,pick:null};
+function assess(kind){
+  if(kind==='confidence'){
+    const i=AS.i;
+    if(i>=CONF_Q.length){S.assessDone.confidence=true;save();
+      return focusShell('Confidence ratings · done',`<h1 style="margin-bottom:10px">Work on these first</h1><p class="lede muted" style="margin-bottom:24px">The three areas you rated lowest, with the statement to start from.</p>${lowest().map((a,k)=>`<div class="focus-card" style="margin-bottom:12px"><p class="xs muted">Focus ${k+1} · you rated ${a.v} of 5</p><p style="font-weight:600;font-size:18px">${a.area}</p></div>`).join('')}<div class="row wrapf" style="margin-top:24px"><a href="#/development" class="btn btn-primary btn-lg">See your plan${ic('arrow')}</a><a href="#/assess/situations" class="btn btn-ghost btn-lg">Next: situations</a></div>`)}
+    const q=CONF_Q[i];
+    return focusShell('Confidence ratings',`<div class="progress" style="margin-bottom:28px"><i style="width:${i/CONF_Q.length*100}%"></i></div><p class="sm muted">Area ${i+1} of 5 · ${q.area}</p><h1 style="margin:8px 0 10px">“${q.s}”</h1><p class="muted" style="margin-bottom:24px">How true is this for you today? <span class="xs">· or press 1 to 5</span></p>
+    <div class="scale">${SCALE.map((l,k)=>`<button class="${CONF[i]===k+1&&AS.touched?'on':''}" data-conf="${k+1}"><b>${k+1}</b>${l}</button>`).join('')}</div>
+    <div class="row between" style="margin-top:28px"><button class="btn btn-ghost" data-as-back ${i===0?'disabled':''}>${ic('back')}Back</button><span class="xs muted">Your answers are saved with your plan.</span></div>`);
+  }
+  if(kind==='situations'){
+    const i=AS.i;
+    if(i>=SITU.length){S.assessDone.situations=true;save();return focusShell('Coaching situations · done',`<span class="chip ok">${ic('check')}Done</span><h1 style="margin:14px 0 10px">Your choices and our approach</h1><p class="lede muted">These are for learning, not scoring. Revisit them any time from Development.</p><a href="#/development" class="btn btn-primary btn-lg" style="margin-top:24px">Back to your plan${ic('arrow')}</a>`)}
+    const q=SITU[i], p=AS.pick;
+    return focusShell('Coaching situations',`<div class="progress" style="margin-bottom:28px"><i style="width:${i/SITU.length*100}%"></i></div><p class="sm muted">Situation ${i+1} of ${SITU.length}</p><h1 style="margin:8px 0 24px;font-size:28px">${q.q}</h1>
+    <div class="opts">${q.o.map((o,k)=>`<button class="opt ${p===k?'on':''}" data-sit="${k}" ${p!==null?'disabled':''}><span class="k">${String.fromCharCode(65+k)}</span><span style="flex:1">${o}</span>${p!==null&&k===q.best?'<span class="chip pine">Our approach</span>':''}</button>`).join('')}</div>
+    ${p!==null?`<div class="approach"><h4>Our approach</h4><p class="sm">${q.why}</p></div><div class="row" style="justify-content:flex-end;margin-top:20px"><button class="btn btn-primary" data-sit-next>Continue${ic('arrow')}</button></div>`:`<p class="xs muted" style="margin-top:16px">Choose an answer to continue.</p>`}`);
+  }
+  if(!S.assessDone.reflection){
+    return focusShell('How you think',`<h1 style="margin-bottom:10px">How you think</h1><p class="lede muted" style="margin-bottom:24px">Five questions in your own words. The first two are required; the other three are optional and welcome.</p>
+    <form class="grid" style="gap:20px" data-reflect>${['What does a great session look like to you?','What’s the hardest part of coaching right now?','Which player have you helped most, and how?','What would you change about how you coach?','Anything else we should know?'].map((q,k)=>`<div class="field"><label>${k+1}. ${q}${k<2?'':' <span class="muted" style="font-weight:400">(optional)</span>'}</label><textarea class="input" ${k<2?'required':''} placeholder="Write an answer. A sentence or two is fine."></textarea></div>`).join('')}<button class="btn btn-primary btn-lg">Save answers</button></form>`);
+  }
+  return focusShell('How you think · done',`<h1>Thanks — saved.</h1><a href="#/development" class="btn btn-primary" style="margin-top:20px">Back to your plan</a>`);
+}
+
+/* ---------------- router ---------------- */
+const MEMBER=['topic','member','home','sessions','session','videos','watch','toolkit','resource','community','development','membership','profile','settings','support'];
+function render(){
+  const h=location.hash.replace(/^#\/?/,'')||'';
+  const [a,b,c]=h.split('/');
+  if(MEMBER.includes(a)&&!S.signedIn){S.signedIn=true;S.joined=true;save()}
+  const R={
+    '':landing, pricing, join:()=>join(b), checkout:()=>b==='processing'?processing():checkout(), welcome, signin, forgot, reset, policy:()=>policy(b),
+    home, sessions, session:()=>sessionDetail(b), videos, watch:()=>watch(b), toolkit, resource:()=>resource(b), community:()=>community(b,c), topic:()=>topicPage(b), member:()=>memberPage(b), development, membership,
+    profile:()=>b==='edit'?profileEdit():b==='card'?profileCard():profile(), settings, support,
+    'check-in':checkin, assess:()=>assess(b||'confidence'),
+  };
+  $('#root').innerHTML=(R[a]||landing)();
+  if(!h.startsWith('assess')&&!h.startsWith('check-in')) {AS={i:0,pick:null};}
+  if(!h.startsWith('check-in')) CI={step:0,a:{}};
+  window.scrollTo(0,0);
+  document.title=`Rallyhouse · ${a?a[0].toUpperCase()+a.slice(1).replace('-',' '):'Home'}`;
+}
+window.addEventListener('hashchange',render);
+
+/* ---------------- events ---------------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a'); if(!t) return;
+  if(t.dataset.scroll){e.preventDefault();const go2=()=>document.getElementById(t.dataset.scroll)?.scrollIntoView({behavior:'smooth'});if(location.hash&&location.hash!=='#/'){location.hash='#/';setTimeout(go2,60)}else go2();return}
+  if(t.dataset.toast!==undefined&&t.tagName==='BUTTON'){toast(t.dataset.toast);return}
+  if(t.dataset.toast!==undefined&&t.tagName==='A'){e.preventDefault();toast(t.dataset.toast);return}
+  if(t.dataset.reg){const id=t.dataset.reg;if(S.registered.has(id)){S.registered.delete(id);toast('Registration cancelled')}else{S.registered.add(id);toast('You’re registered — see you there')}save();render();return}
+  if(t.dataset.tab){const [k,v]=t.dataset.tab.split(':');S.tab[k]=v;render();return}
+  if(t.dataset.like!==undefined){const sp=t.querySelector('span');const n=+sp.textContent.replace(/\D/g,'');const on=t.classList.toggle('on');sp.textContent='Helpful · '+(n+(on?1:-1));return}
+  if(t.dataset.save){S.saved=S.saved||[];const i=S.saved.indexOf(t.dataset.save);i<0?S.saved.push(t.dataset.save):S.saved.splice(i,1);save();toast(i<0?'Saved to My activity':'Removed from saved');render();return}
+  if(t.dataset.signout!==undefined){S.signedIn=false;save();go('#/signin');toast('Signed out');return}
+  if(t.id==='menuBtn'){$('#side').classList.add('open');$('#scrim').classList.add('show');return}
+  if(t.id==='payBtn'){go('#/checkout/processing');return}
+  if(t.dataset.ci!==undefined){const k=+t.dataset.ci,Q=CI_Q[CI.step];let s=CI.a[CI.step]||[];s=Q.multi?(s.includes(k)?s.filter(x=>x!==k):[...s,k]):[k];CI.a[CI.step]=s;render();if(!Q.multi)setTimeout(()=>{CI.step++;render()},220);return}
+  if(t.dataset.ciNext!==undefined){CI.step++;render();return}
+  if(t.dataset.ciBack!==undefined){CI.step=Math.max(0,CI.step-1);render();return}
+  if(t.dataset.conf){CONF[AS.i]=+t.dataset.conf;AS.touched=true;render();setTimeout(()=>{AS.i++;AS.touched=false;render()},260);return}
+  if(t.dataset.asBack!==undefined){AS.i=Math.max(0,AS.i-1);render();return}
+  if(t.dataset.sit){AS.pick=+t.dataset.sit;render();return}
+  if(t.dataset.sitNext!==undefined){AS.i++;AS.pick=null;render();return}
+});
+document.addEventListener('click',e=>{if(e.target.id==='scrim'){$('#side').classList.remove('open');e.target.classList.remove('show')}});
+document.addEventListener('submit',e=>{
+  const f=e.target;e.preventDefault();
+  if(f.dataset.signin!==undefined){S.signedIn=true;save();go('#/home');toast('Signed in');return}
+  if(f.dataset.reply!==undefined){const v=f.querySelector('textarea').value;const th=document.querySelector('.thread');const d=document.createElement('div');d.className='post fade';d.innerHTML=`<span class="avatar">${initials(S.user.name)}</span><div><p><b>${S.user.name}</b> <span class="xs muted">· ${S.user.country} · just now</span></p><p style="margin-top:6px"></p></div>`;d.querySelector('p+p').textContent=v;th.querySelector('p.muted')?.remove();th.appendChild(d);f.reset();toast('Reply posted');return}
+  if(f.dataset.reflect!==undefined){S.assessDone.reflection=true;save();toast('Answers saved');go('#/development');return}
+  if(f.dataset.msg) toast(f.dataset.msg);
+  if(f.dataset.next) go(f.dataset.next);
+});
+document.addEventListener('change',e=>{const k=e.target.dataset.notif;if(k){S.notif[k]=e.target.checked;save();toast(e.target.checked?'Turned on':'Turned off')}});
+document.addEventListener('keydown',e=>{if(location.hash==='#/assess/confidence'&&/^[1-5]$/.test(e.key)&&AS.i<CONF_Q.length){$(`[data-conf="${e.key}"]`)?.click()}});
+document.addEventListener('input',e=>{if(e.target.closest('.otp')&&e.target.value&&e.target.nextElementSibling)e.target.nextElementSibling.focus()});
+
+/* screen jumper */
+try{localStorage.removeItem('rh-theme')}catch(e){}
+$('#jump').innerHTML=[['Public',[['#/','Landing'],['#/pricing','Pricing'],['#/join/1','Join · account'],['#/join/2','Join · verify email'],['#/join/3','Join · coach details'],['#/checkout','Checkout'],['#/checkout/processing','Payment processing'],['#/welcome','Welcome'],['#/signin','Sign in'],['#/forgot','Forgot password'],['#/reset','Reset password'],['#/policy/terms','Policy page']]],
+ ['Set up',[['#/check-in','Coaching check-in'],['#/assess/confidence','Confidence ratings'],['#/assess/situations','Coaching situations'],['#/assess/reflection','How you think']]],
+ ['Member',[['#/home','Home'],['#/sessions','Sessions'],['#/session/s1','Session detail'],['#/videos','Videos'],['#/watch/v1','Video player'],['#/toolkit','Toolkit'],['#/resource/t1','Resource'],['#/community','Community'],['#/topic/warmups','Topic thread'],['#/community/categories','Community categories'],['#/community/cat/business','Category page'],['#/community/members','Members directory'],['#/member/m3','Member profile'],['#/community/request','Request a topic'],['#/community/activity','My activity'],['#/community/guide','Community guide'],['#/development','Development'],['#/membership','Membership'],['#/profile','Profile'],['#/profile/edit','Edit profile'],['#/profile/card','Coach card'],['#/settings','Settings'],['#/support','Support']]]]
+ .map(([g,l])=>`<div class="h">${g.toUpperCase()}</div>${l.map(([h,n])=>`<a href="${h}">${n}</a>`).join('')}`).join('')+`<hr class="rule" style="margin:8px 0"><a href="#/" id="resetProto" style="color:var(--err)">Reset prototype state</a>`;
+$('#jumpBtn').onclick=()=>$('#jump').classList.toggle('show');
+$('#jump').addEventListener('click',e=>{if(e.target.id==='resetProto'){try{localStorage.removeItem('rh-state')}catch(_){}location.hash='#/';location.reload()}$('#jump').classList.remove('show')});
+render();
+</script>
+</body>
+</html>
